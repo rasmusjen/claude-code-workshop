@@ -4,7 +4,8 @@ Material for a hands-on workshop on Claude Code CLI workflows, for the Section f
 
 | File | What it is |
 |---|---|
-| [guides/01-short-workflow.md](guides/01-short-workflow.md) | **Start here.** Scaffold, plan and build a project in four steps |
+| [guides/00-install-and-terminal.md](guides/00-install-and-terminal.md) | **Before the workshop.** Install Claude Code, log in, and learn the terminal basics |
+| [guides/01-short-workflow.md](guides/01-short-workflow.md) | **Start here in the workshop.** Scaffold, plan and build a project in four steps |
 | [templates/WORKFLOW.md](templates/WORKFLOW.md) | The one-step scaffold template that participants download |
 | [guides/02-git-supplement.md](guides/02-git-supplement.md) | Optional: add git to the workflow |
 | [workshop-outline.md](workshop-outline.md) | Schedule and facilitator notes |

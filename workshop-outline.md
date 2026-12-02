@@ -27,7 +27,7 @@ By the end of the session participants can:
 
 ## Before the workshop (prerequisites)
 
-Sent to participants in advance. **TBD**: exact wording and install steps per platform.
+Sent to participants in advance. Install steps per platform: [Part A of the install and terminal guide](guides/00-install-and-terminal.md#part-a-install-and-log-in-before-the-workshop).
 
 - Claude Code installed and able to log in (Windows, macOS or Linux; one install path per platform). **TBD**: licence or access route.
 - A terminal they can open (PowerShell on Windows, Terminal on macOS/Linux).
@@ -109,7 +109,7 @@ Goal: everyone has Claude Code running in an empty or example folder.
 
 **Checkpoint**: everyone sees the Claude Code prompt in their own folder. Facilitators help anyone who is stuck.
 
-**TBD**: exact commands for Windows, macOS and Linux (to be written as a guide in this repo).
+Material: [Part B of the install and terminal guide](guides/00-install-and-terminal.md#part-b-terminal-basics-and-a-first-session-block-2), with commands for Windows, macOS and Linux.
 
 ## 3. The workflow in a nutshell (10 min)
 
@@ -181,7 +181,7 @@ If someone has no idea: offer two or three ready-made starter tasks. **TBD**: pr
 | Item | Status |
 |---|---|
 | Introduction slides (block 1) | Done: `slides/01-introduction.pptx` (built by `slides/build_intro.py`) |
-| Install and terminal guide, per platform | To do |
+| Install and terminal guide, per platform | Draft: `guides/00-install-and-terminal.md` |
 | Workflow guide (blocks 3-5) | Draft: `guides/01-short-workflow.md` + web version |
 | Project scaffold template (block 4) | Draft: `templates/WORKFLOW.md` |
 | Optional git supplement | Draft: `guides/02-git-supplement.md` |
