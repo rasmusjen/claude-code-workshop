@@ -180,7 +180,7 @@ If someone has no idea: offer two or three ready-made starter tasks. **TBD**: pr
 
 | Item | Status |
 |---|---|
-| Introduction slides (block 1) | To do |
+| Introduction slides (block 1) | Done: `slides/01-introduction.pptx` (built by `slides/build_intro.py`) |
 | Install and terminal guide, per platform | To do |
 | Workflow guide (blocks 3-5) | Draft: `guides/01-short-workflow.md` + web version |
 | Project scaffold template (block 4) | Draft: `templates/WORKFLOW.md` |
