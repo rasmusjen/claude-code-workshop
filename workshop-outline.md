@@ -31,7 +31,8 @@ Sent to participants in advance. **TBD**: exact wording and install steps per pl
 
 - Claude Code installed and able to log in (Windows, macOS or Linux; one install path per platform). **TBD**: licence or access route.
 - A terminal they can open (PowerShell on Windows, Terminal on macOS/Linux).
-- Git installed (needed for the workflow; see the scaffolding block). **TBD**: confirm.
+- `curl` available (built into Windows 10/11, macOS and most Linux), to download the scaffold template.
+- Git is **optional**. The core workflow does not need it; see [the git supplement](guides/02-git-supplement.md).
 - **A project idea**, and ideally a small amount of their own material to bring: a dataset, a script that needs work, a manuscript draft, a literature question. Keep it small enough to make progress in about an hour.
 - Do not bring sensitive or restricted data. **TBD**: check the university's data and AI policy and add a short rule here.
 
@@ -112,29 +113,28 @@ Goal: everyone has Claude Code running in an empty or example folder.
 
 ## 3. The workflow in a nutshell (10 min)
 
-A very short tour of the facilitator's own workflow. Not a deep dive: participants see the shape of it, then use it in block 5.
+A very short tour of the facilitator's own workflow. Not a deep dive: participants see the shape of it, then use it in blocks 4 and 5. Material: [guides/01-short-workflow.md](guides/01-short-workflow.md) and its [visual web version](https://claude.ai/artifact/JfwDG1FbJW5abwB4Gv79TY) (source: `site/short-workflow.html`).
 
-Outline of the idea (details **TBD**):
+The four steps:
 
-1. **Scope**: say what the project is and what "done" looks like.
-2. **Plan**: write the plan to a file before doing any work.
-3. **Execute in phases**: one phase at a time, with only the context that phase needs.
-4. **Check**: tests, QC and review after each phase.
-5. **Record**: keep notes and decisions in files, so a fresh session can pick up where the last one stopped.
+1. **Folder + template**: make a project folder and download `WORKFLOW.md`.
+2. **Scaffold**: one prompt makes Claude build `CLAUDE.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, the project folders and two commands (`/continue`, `/finish-phase`).
+3. **Plan**: in plan mode, Claude interviews you and writes the plan as small phases, each with done checks you can see. Phase 0 saves it to `docs/PLAN.md`.
+4. **Build, one phase at a time**: `/clear` → `/continue` → "go ahead" → `/finish-phase` (Claude checks and shows evidence, you look, Claude logs progress) → repeat.
 
-Short live demo of the same loop on a small example. **TBD**: choose the example (for instance, tidy and plot a small flux time series).
+The point to land: the chat is forgotten, files are not. The plan and the progress live in files, so every phase can start from a fresh session.
+
+Short live demo of the loop: clean and plot half-hourly CO2 flux data from `data/raw/flux_2024.csv` for a field report. **TBD**: prepare the small example file.
 
 ## 4. Scaffold your project (15 min)
 
-**TBD**: content to be provided by the facilitator. Not started on purpose.
+Participants follow Steps 1 and 2 of [the short workflow guide](guides/01-short-workflow.md).
 
-Placeholder for what this block will do:
+1. Make a project folder and download [`templates/WORKFLOW.md`](templates/WORKFLOW.md) with one `curl` command (Windows and macOS/Linux variants in the guide).
+2. Start `claude` and send one prompt: `Read WORKFLOW.md and scaffold this project. Type: <coding|research|data>. Project: <one line>.`
+3. Copy their own material (data, notes, PDFs) into the new folders.
 
-- Set up a project folder with the minimal structure and instruction files.
-- Provide a generic scaffold that fits code, data, research and management projects.
-- Participants copy the scaffold and adapt it to their own project.
-
-**Checkpoint**: everyone has a project folder, with the scaffold, open in Claude Code.
+**Checkpoint**: typing `/` in Claude Code shows `/continue` and `/finish-phase`. If not, `/exit` and start `claude` again.
 
 ## 5. Hands-on: your own project (65 min)
 
@@ -152,10 +152,9 @@ Each participant works on their own project. Examples across the three project t
 If someone has no idea: offer two or three ready-made starter tasks. **TBD**: prepare these (ideally with small example data in the repo).
 
 ### Suggested flow for the 65 minutes
-1. **Plan (about 15 min)**: describe the goal, agree a plan with Claude, save it to a file. Do not execute yet.
-2. **Execute (about 30 min)**: work through the plan one phase at a time. Clear or restart the session between phases when helpful, and point Claude to the plan file.
-3. **Check (about 15 min)**: run the checks. Ask for a review of the result. Look at it yourself.
-4. **Record (about 5 min)**: update the notes so the project can be picked up later.
+1. **Plan (about 15 min)**: Step 3 of the guide. Plan mode, the planning prompt, answer the interview, approve. Phase 0 saves `docs/PLAN.md`. Do not build yet.
+2. **Build (about 40 min)**: Step 4 of the guide, one phase at a time: `/clear` → `/continue` → "go ahead" → `/finish-phase`. Each `/finish-phase` checks the done items and logs progress, so checking and recording happen inside the loop.
+3. **Wrap up your project (about 10 min)**: finish or pause the current phase with `/finish-phase`, so `docs/PROGRESS.md` shows where to pick up later.
 
 ### Facilitation
 - With 10-15 participants, at least two people circulating (**TBD**: helpers).
@@ -183,8 +182,11 @@ If someone has no idea: offer two or three ready-made starter tasks. **TBD**: pr
 |---|---|
 | Introduction slides (block 1) | To do |
 | Install and terminal guide, per platform | To do |
-| Workflow overview and demo (block 3) | **TBD**, waiting for facilitator input |
-| Project scaffold and its walkthrough guide (block 4) | **TBD**, waiting for facilitator input |
+| Workflow guide (blocks 3-5) | Draft: `guides/01-short-workflow.md` + web version |
+| Project scaffold template (block 4) | Draft: `templates/WORKFLOW.md` |
+| Optional git supplement | Draft: `guides/02-git-supplement.md` |
+| Demo example data (block 3) | To do |
+| Make the repository public, so the `curl` download works | To do, before the workshop |
 | Starter tasks and small example data (block 5) | To do |
 | Participant checklist for the hands-on phase | To do |
 | Handout: vocabulary table | To do |
@@ -194,6 +196,6 @@ If someone has no idea: offer two or three ready-made starter tasks. **TBD**: pr
 1. How do participants get access to Claude Code (licence, account, cost)?
 2. Which data may participants bring, given university policy?
 3. Which operating systems will be used, and is the install done before the day?
-4. Is git required for the workflow, or optional?
+4. ~~Is git required for the workflow, or optional?~~ Decided: optional, see the git supplement.
 5. How many helpers are available for the hands-on block?
 6. Should the hands-on block have one shared example project as a fallback?

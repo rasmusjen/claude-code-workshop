@@ -1,0 +1,417 @@
+<title>The Short Workflow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow reading column; each step is a band keyed to its stage colour (setup / plan / build). */
+:root {
+  --bg: #f3f6f7;
+  --surface: #ffffff;
+  --ink: #16212a;
+  --muted: #586771;
+  --line: #d3dce1;
+  --code: #e9eef1;
+  --setup: #4f6480;
+  --plan: #9a6a06;
+  --build: #2c7547;
+  --setup-soft: #e4eaf2;
+  --plan-soft: #fbf0d6;
+  --build-soft: #e2f2e7;
+  --ok: #2c7547;
+  --bad: #a8402f;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1519; --surface: #161f25; --ink: #e5ecf0; --muted: #96a5ae; --line: #2a3740; --code: #1c262d;
+    --setup: #9fb2cc; --plan: #e6b54e; --build: #72c48f;
+    --setup-soft: #1d2733; --plan-soft: #2b2414; --build-soft: #15281c;
+    --ok: #72c48f; --bad: #ec8b78; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1519; --surface: #161f25; --ink: #e5ecf0; --muted: #96a5ae; --line: #2a3740; --code: #1c262d;
+  --setup: #9fb2cc; --plan: #e6b54e; --build: #72c48f;
+  --setup-soft: #1d2733; --plan-soft: #2b2414; --build-soft: #15281c;
+  --ok: #72c48f; --bad: #ec8b78; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 2.8rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--setup); }
+code, kbd { font-family: var(--font-mono); font-size: 0.88em; }
+:not(pre) > code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--surface); white-space: nowrap; }
+.muted { color: var(--muted); }
+.eyebrow { font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* header */
+header { display: flex; flex-direction: column; gap: 14px; }
+.lead { font-size: 1.15rem; color: var(--muted); }
+
+/* 4-step strip */
+.strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.strip li { position: relative; border-radius: 10px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.strip li:not(:last-child)::after {
+  content: "→"; position: absolute; right: -10px; top: 50%; transform: translate(50%, -50%);
+  color: var(--muted); font-weight: 600; z-index: 1;
+}
+.strip .n { font: 700 1.6rem/1 var(--font-display); }
+.strip .t { font-weight: 600; }
+.strip .s { font-size: 0.85rem; color: var(--muted); }
+.st-setup { background: var(--setup-soft); } .st-setup .n { color: var(--setup); }
+.st-plan { background: var(--plan-soft); } .st-plan .n { color: var(--plan); }
+.st-build { background: var(--build-soft); } .st-build .n { color: var(--build); }
+@media (max-width: 560px) {
+  .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .strip li::after { display: none; }
+}
+
+/* files idea */
+.idea { display: flex; flex-direction: column; gap: 14px; }
+.files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.file { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.file code { background: none; padding: 0; font-weight: 600; font-size: 0.9rem; }
+.file span { font-size: 0.88rem; color: var(--muted); }
+@media (max-width: 560px) { .files { grid-template-columns: 1fr; } }
+
+/* step sections */
+.step { display: flex; flex-direction: column; gap: 16px; border-left: 4px solid var(--c); padding-left: 18px; }
+.step.setup { --c: var(--setup); } .step.plan { --c: var(--plan); } .step.build { --c: var(--build); }
+.step-head { display: flex; align-items: baseline; gap: 12px; }
+.step-head .num { font: 700 2.2rem/1 var(--font-display); color: var(--c); }
+.step > * { min-width: 0; }
+
+/* code blocks with copy */
+.cmd { position: relative; background: var(--code); border-radius: 8px; }
+.cmd pre { margin: 0; padding: 14px 16px; padding-right: 76px; overflow-x: auto; font: 0.88rem/1.55 var(--font-mono); white-space: pre; }
+.cmd.wrap-text pre { white-space: pre-wrap; }
+.copy {
+  position: absolute; top: 8px; right: 8px; font: 600 0.75rem/1 var(--font-body);
+  padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.copy:hover { border-color: var(--c, var(--setup)); }
+.copy:focus-visible, .tab:focus-visible { outline: 2px solid var(--c, var(--setup)); outline-offset: 2px; }
+.prompt-label { font-size: 0.85rem; color: var(--muted); margin-bottom: -8px; }
+
+/* tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab {
+  font: 500 0.88rem/1 var(--font-body); padding: 8px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--c); border-color: var(--c); color: var(--bg); }
+
+/* tables */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+td:first-child { white-space: nowrap; }
+
+/* checkpoint */
+.check { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.95rem; }
+.check svg { flex: none; margin-top: 3px; }
+
+/* tree */
+.tree { font: 0.84rem/1.55 var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; white-space: pre; margin: 0; }
+.tree .c { color: var(--muted); }
+
+/* plan mini-flow */
+.flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; counter-reset: f; }
+.flow li { counter-increment: f; background: var(--plan-soft); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; }
+.flow li::before { content: counter(f) "  "; font-weight: 700; color: var(--plan); }
+
+/* good vs bad */
+.gb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 0.9rem; }
+.gb div { padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface); min-width: 0; overflow-wrap: anywhere; }
+.gb div:nth-last-child(-n+2) { border-bottom: 0; }
+.gb .h { font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.gb .bad { color: var(--bad); } .gb .ok { color: var(--ok); }
+
+/* loop svg */
+.loop { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+.loop .track { fill: none; stroke: var(--build); stroke-width: 2.5; }
+.loop .pill { fill: var(--surface); stroke: var(--build); stroke-width: 2; }
+.loop .pill.you { fill: var(--plan-soft); stroke: var(--plan); }
+.loop .lbl { font: 600 14px var(--font-mono); fill: var(--ink); text-anchor: middle; }
+.loop .sub { font: 11.5px var(--font-body); fill: var(--muted); text-anchor: middle; }
+.loop .mid { font: 700 22px var(--font-display); fill: var(--build); text-anchor: middle; }
+.loop .mid2 { font: 13px var(--font-body); fill: var(--muted); text-anchor: middle; }
+.loop .arrowhead { fill: var(--build); }
+
+/* cheat sheet */
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.key { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; min-width: 0; }
+.key b { font: 600 0.92rem var(--font-mono); }
+
+footer { border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; }
+footer ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy, .tab { transition: background-color .15s, border-color .15s, color .15s; }
+}
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Claude Code workshop · Arctic Ecosystem Ecology</span>
+  <h1>The short workflow</h1>
+  <p class="lead">Four steps take you from an empty folder to a planned project that Claude builds one phase at a time.</p>
+  <ol class="strip" aria-label="The four steps">
+    <li class="st-setup"><span class="n">1</span><span class="t">Folder</span><span class="s">download WORKFLOW.md</span></li>
+    <li class="st-setup"><span class="n">2</span><span class="t">Scaffold</span><span class="s">one prompt</span></li>
+    <li class="st-plan"><span class="n">3</span><span class="t">Plan</span><span class="s">Claude interviews you</span></li>
+    <li class="st-build"><span class="n">4</span><span class="t">Build ↻</span><span class="s">one phase at a time</span></li>
+  </ol>
+</header>
+
+<section class="idea" aria-labelledby="idea-h">
+  <h2 id="idea-h">Claude forgets the chat. It never forgets files.</h2>
+  <p class="muted">So the plan and the progress live in three files in your project folder.</p>
+  <div class="files">
+    <div class="file"><code>CLAUDE.md</code><span>Rules Claude reads at the start of every session</span></div>
+    <div class="file"><code>docs/PLAN.md</code><span>The goal and the phases, a tick box per phase</span></div>
+    <div class="file"><code>docs/PROGRESS.md</code><span>One short entry per finished phase</span></div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="step setup" aria-labelledby="s1">
+  <div class="step-head"><span class="num">1</span><h2 id="s1">Make a folder and get WORKFLOW.md</h2></div>
+  <p>Open a terminal: <b>PowerShell</b> on Windows, <b>Terminal</b> on macOS. Type each line and press <kbd>Enter</kbd>.</p>
+  <div class="tabs" role="tablist" aria-label="Operating system">
+    <button class="tab" role="tab" id="os-win" aria-selected="true" aria-controls="p-win" data-os="win">Windows</button>
+    <button class="tab" role="tab" id="os-mac" aria-selected="false" aria-controls="p-mac" data-os="mac">macOS / Linux</button>
+  </div>
+  <div class="cmd" id="p-win" role="tabpanel" aria-labelledby="os-win"><pre>mkdir soiltemp-2024
+cd soiltemp-2024
+curl.exe -L -o WORKFLOW.md https://raw.githubusercontent.com/rasmusjen/claude-code-workshop/main/templates/WORKFLOW.md</pre><button class="copy" type="button">Copy</button></div>
+  <div class="cmd" id="p-mac" role="tabpanel" aria-labelledby="os-mac" hidden><pre>mkdir soiltemp-2024
+cd soiltemp-2024
+curl -L -o WORKFLOW.md https://raw.githubusercontent.com/rasmusjen/claude-code-workshop/main/templates/WORKFLOW.md</pre><button class="copy" type="button">Copy</button></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>mkdir soiltemp-2024</code></td><td>Makes a new folder. Use your own project name, with no spaces.</td></tr>
+      <tr><td><code>cd soiltemp-2024</code></td><td>Moves you into it. Claude only sees the folder you are in.</td></tr>
+      <tr><td><code>curl … -o WORKFLOW.md</code></td><td>Downloads the scaffold template. On Windows type <code>curl.exe</code>, not <code>curl</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> type <code>ls</code>. You should see <code>WORKFLOW.md</code>.</span></div>
+</section>
+
+<!-- STEP 2 -->
+<section class="step setup" aria-labelledby="s2">
+  <div class="step-head"><span class="num">2</span><h2 id="s2">Scaffold the project with one prompt</h2></div>
+  <p>Start Claude Code, then send one prompt. Pick your project type and change the last part to your own project.</p>
+  <div class="cmd"><pre>claude</pre><button class="copy" type="button">Copy</button></div>
+  <div class="tabs" role="tablist" aria-label="Project type">
+    <button class="tab" role="tab" aria-selected="true" data-type="data">Data</button>
+    <button class="tab" role="tab" aria-selected="false" data-type="coding">Coding</button>
+    <button class="tab" role="tab" aria-selected="false" data-type="research">Research</button>
+  </div>
+  <div class="cmd wrap-text"><pre id="scaffold-prompt">Read WORKFLOW.md and scaffold this project. Type: data. Project: document and QC my 2024 soil temperature logger files.</pre><button class="copy" type="button">Copy</button></div>
+  <p>Claude asks before it creates files: choose <b>Yes</b>. The two command files go in the protected <code>.claude/</code> folder, so it asks once more. Choose <b>Yes</b> again.</p>
+<pre class="tree" id="tree">soiltemp-2024/
+├─ WORKFLOW.md
+├─ CLAUDE.md                  <span class="c">rules Claude reads every session</span>
+├─ docs/
+│  ├─ PLAN.md                 <span class="c">empty until step 3</span>
+│  └─ PROGRESS.md             <span class="c">empty log</span>
+├─ <span id="tree-folders">data/raw/  data/processed/  metadata/</span>
+└─ .claude/skills/
+   ├─ continue/               <span class="c">the /continue command</span>
+   └─ finish-phase/           <span class="c">the /finish-phase command</span></pre>
+  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> type <code>/</code> in Claude Code. The list shows <code>/continue</code> and <code>/finish-phase</code>. Not there? Type <code>/exit</code>, then <code>claude</code> again.</span></div>
+</section>
+
+<!-- STEP 3 -->
+<section class="step plan" aria-labelledby="s3">
+  <div class="step-head"><span class="num">3</span><h2 id="s3">Plan, and let Claude interview you</h2></div>
+  <p>You do not write a specification. Claude asks you questions, then writes the plan as small phases.</p>
+  <ol class="flow">
+    <li><kbd>Shift+Tab</kbd> until <b>plan mode</b></li>
+    <li>Send the prompt below</li>
+    <li>Answer the questions</li>
+    <li>Approve the plan</li>
+    <li>Phase 0 saves <code>docs/PLAN.md</code></li>
+  </ol>
+  <p class="prompt-label">Planning prompt. Replace the text in <code>[…]</code>.</p>
+  <div class="cmd wrap-text"><pre>I want to [goal, for whom, what material is already in this folder].
+
+Interview me with the AskUserQuestion tool about my data, choices, edge cases and what "done" looks like. Skip obvious questions. Do not write the plan until the interview is finished.
+
+Then write the plan as small phases, each small enough for one session. For each phase give: goal, files it touches, 1-3 done checks I can see (a file, a figure, a number), and what is out of scope. Put the riskiest unknowns first.
+
+Phase 0: save the plan to docs/PLAN.md in the format described in CLAUDE.md, add a first entry to docs/PROGRESS.md, then stop.</pre><button class="copy" type="button">Copy</button></div>
+  <p class="muted">Example first line: <code>I want to clean and plot half-hourly CO2 flux data from data/raw/flux_2024.csv for a field report.</code></p>
+  <p>The questions appear as multiple-choice boxes. Use the arrow keys and <kbd>Enter</kbd>, or pick <b>Other</b> to type your own answer. When you approve, take the option to <b>clear context</b> if it is offered.</p>
+  <h3>A good done check is something you can see</h3>
+  <div class="gb">
+    <div class="h bad">✗ Can't be checked</div><div class="h ok">✓ Can be checked</div>
+    <div>"The data is cleaned"</div><div><code>data/processed/flux_2024_clean.csv</code> exists, with a <code>qc_flag</code> column</div>
+    <div>"Nice plot"</div><div><code>output/flux_2024.png</code> shows daily mean NEE for June–August</div>
+    <div>"Literature covered"</div><div><code>notes/summary.md</code> has one row per paper, 15 papers or more</div>
+  </div>
+  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> <code>docs/PLAN.md</code> starts with a phase index: <code>- [x] P0 Save the plan</code>, <code>- [ ] P1 …</code></span></div>
+</section>
+
+<!-- STEP 4 -->
+<section class="step build" aria-labelledby="s4">
+  <div class="step-head"><span class="num">4</span><h2 id="s4">Build one phase at a time</h2></div>
+  <p>Every phase starts from an empty conversation. Two commands from the scaffold do the talking for you.</p>
+  <svg class="loop" viewBox="0 0 540 330" role="img" aria-label="Build loop: /clear, /continue, you say go ahead, Claude builds, /finish-phase checks and you approve, then back to /clear for the next phase.">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+      </marker>
+    </defs>
+    <path class="track" marker-end="url(#ah)" d="M363.8 69.6 A200 125 0 0 1 431.8 106.5"/>
+    <path class="track" marker-end="url(#ah)" d="M470 180 A200 125 0 0 1 437.8 248.1"/>
+    <path class="track" marker-end="url(#ah)" d="M311.6 302.3 A200 125 0 0 1 228.4 302.3"/>
+    <path class="track" marker-end="url(#ah)" d="M104.2 249.9 A200 125 0 0 1 70.5 171.3"/>
+    <path class="track" marker-end="url(#ah)" d="M104.2 110.1 A200 125 0 0 1 182.4 67.6"/>
+    <text class="sub" x="128" y="72">next phase</text>
+
+    <rect class="pill" x="200" y="33" width="140" height="44" rx="22"/>
+    <text class="lbl" x="270" y="53">/clear</text><text class="sub" x="270" y="68">fresh conversation</text>
+
+    <rect class="pill" x="390" y="119" width="140" height="44" rx="22"/>
+    <text class="lbl" x="460" y="139">/continue</text><text class="sub" x="460" y="154">Claude: "next is P2…"</text>
+
+    <rect class="pill you" x="318" y="259" width="140" height="44" rx="22"/>
+    <text class="lbl" x="388" y="279">go ahead</text><text class="sub" x="388" y="294">you</text>
+
+    <rect class="pill" x="82" y="259" width="140" height="44" rx="22"/>
+    <text class="lbl" x="152" y="279">Claude builds</text><text class="sub" x="152" y="294">you watch · Esc to steer</text>
+
+    <rect class="pill you" x="10" y="119" width="140" height="44" rx="22"/>
+    <text class="lbl" x="80" y="139">/finish-phase</text><text class="sub" x="80" y="154">checks · you say OK</text>
+
+    <text class="mid" x="270" y="178">one phase</text>
+    <text class="mid2" x="270" y="200">= one fresh session</text>
+  </svg>
+  <div class="tbl"><table>
+    <thead><tr><th>You type</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td><code>/clear</code></td><td>Empties the conversation. The files stay.</td></tr>
+      <tr><td><code>/continue</code></td><td>Claude reads PLAN and PROGRESS, names the next phase and its done checks, and waits.</td></tr>
+      <tr><td><code>go ahead</code></td><td>Claude builds the phase. It asks before it edits files or runs commands.</td></tr>
+      <tr><td><code>/finish-phase</code></td><td>Claude checks each done item, shows you the evidence, and asks you to look.</td></tr>
+      <tr><td><code>OK</code></td><td>Claude adds a PROGRESS entry and ticks the phase. Not OK? Say what is wrong, and it fixes it.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> after your first <code>/finish-phase</code>, P1 is ticked in <code>docs/PLAN.md</code>.</span></div>
+</section>
+
+<!-- RESCUE -->
+<section class="step setup" aria-labelledby="sr" style="--c: var(--bad)">
+  <h2 id="sr">If something goes wrong</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Problem</th><th>Do this</th></tr></thead>
+    <tbody>
+      <tr><td>Claude does the wrong thing</td><td>Press <kbd>Esc</kbd>, then say what you want instead, short and specific.</td></tr>
+      <tr><td>Undo Claude's last edits</td><td>Press <kbd>Esc</kbd> twice, or type <code>/rewind</code>, and pick the point to go back to.</td></tr>
+      <tr><td>Claude forgot the plan</td><td><code>/clear</code>, then <code>/continue</code>.</td></tr>
+      <tr><td>Same mistake twice</td><td><code>Add a rule to CLAUDE.md so you don't do this again.</code></td></tr>
+      <tr><td>The plan no longer fits</td><td>Plan mode (<kbd>Shift+Tab</kbd>), then the prompt below.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cmd wrap-text"><pre>The plan no longer fits. What I found: [one or two sentences].
+Interview me briefly if you need decisions. Then change only the phases that are affected, and keep the finished ones.
+Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and stop.</pre><button class="copy" type="button">Copy</button></div>
+</section>
+
+<!-- CHEAT SHEET -->
+<section aria-labelledby="cs" style="display:flex;flex-direction:column;gap:14px">
+  <h2 id="cs">Cheat sheet</h2>
+  <div class="keys">
+    <div class="key"><b>Shift+Tab</b><span class="muted">Switch mode: normal → accept edits → plan</span></div>
+    <div class="key"><b>Esc</b><span class="muted">Stop Claude now</span></div>
+    <div class="key"><b>Esc Esc · /rewind</b><span class="muted">Undo: go back to an earlier point</span></div>
+    <div class="key"><b>/clear</b><span class="muted">Fresh, empty conversation (files stay)</span></div>
+    <div class="key"><b>/continue</b><span class="muted">Start the next phase</span></div>
+    <div class="key"><b>/finish-phase</b><span class="muted">Check and close the current phase</span></div>
+    <div class="key"><b>/compact</b><span class="muted">Shrink a long conversation mid-phase</span></div>
+    <div class="key"><b>/exit</b><span class="muted">Leave Claude Code</span></div>
+  </div>
+</section>
+
+<footer>
+  <span class="eyebrow">More</span>
+  <ul>
+    <li><a href="https://github.com/rasmusjen/claude-code-workshop/blob/main/templates/WORKFLOW.md">WORKFLOW.md</a>: the scaffold template</li>
+    <li><a href="https://github.com/rasmusjen/claude-code-workshop/blob/main/guides/01-short-workflow.md">The same guide as a text file</a></li>
+    <li><a href="https://github.com/rasmusjen/claude-code-workshop/blob/main/guides/02-git-supplement.md">Optional: add git</a> for a full history of every change</li>
+  </ul>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  // Copy buttons
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.parentElement.querySelector('pre');
+      var text = pre.textContent;
+      function done(label) { btn.textContent = label; setTimeout(function () { btn.textContent = 'Copy'; }, 1400); }
+      function select() {
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        done('Selected');
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function () { done('Copied'); }, select);
+      } catch (e) { select(); }
+    });
+  });
+
+  // OS toggle
+  var osTabs = document.querySelectorAll('[data-os]');
+  function setOS(os) {
+    osTabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.os === os)); });
+    document.getElementById('p-win').hidden = os !== 'win';
+    document.getElementById('p-mac').hidden = os !== 'mac';
+    try { localStorage.setItem('sw-os', os); } catch (e) {}
+  }
+  osTabs.forEach(function (t) { t.addEventListener('click', function () { setOS(t.dataset.os); }); });
+  var saved = null;
+  try { saved = localStorage.getItem('sw-os'); } catch (e) {}
+  if (saved === 'win' || saved === 'mac') setOS(saved);
+  else if (/Mac|Linux|iPhone|iPad/.test(navigator.platform || '')) setOS('mac');
+
+  // Project type tabs
+  var TYPES = {
+    data: { p: 'document and QC my 2024 soil temperature logger files.', f: 'data/raw/  data/processed/  metadata/' },
+    coding: { p: 'clean and plot half-hourly CO2 flux data for a field report.', f: 'data/raw/  scripts/  output/' },
+    research: { p: 'write a structured literature summary on Arctic shrub expansion.', f: 'literature/  notes/  drafts/' }
+  };
+  var typeTabs = document.querySelectorAll('[data-type]');
+  typeTabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      var k = t.dataset.type;
+      typeTabs.forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
+      document.getElementById('scaffold-prompt').textContent =
+        'Read WORKFLOW.md and scaffold this project. Type: ' + k + '. Project: ' + TYPES[k].p;
+      document.getElementById('tree-folders').textContent = TYPES[k].f;
+    });
+  });
+})();
+</script>
