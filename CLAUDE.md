@@ -30,3 +30,7 @@ Example project scaffolds (folder layouts, starter `CLAUDE.md` files, `.claude/`
 - Minimal and commented, so every file is understandable at a glance.
 - Generic: no personal paths, usernames, emails or institution-internal URLs.
 - In line with what the guides describe. If you change a scaffold, update the guide that walks through it, and vice versa.
+
+## Changelog
+
+Record every change in `CHANGELOG.md`, under today's date (newest first), grouped as Added, Changed, Fixed or Removed. Use the `changelog` skill (`/changelog`) to write the entry from the branch's changes. A PreToolUse hook (`.claude/hooks/check-changelog.sh`) blocks `git commit` until the branch updates `CHANGELOG.md`; add `[skip changelog]` to the commit message only for commits that need no entry.
