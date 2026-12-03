@@ -186,7 +186,7 @@ What can you see in this folder?
 
 Claude answers that the folder is empty. It can only see `claude-workshop`, not the rest of your computer.
 
-### B4. Let Claude make a file, and answer a permission question
+### B4. Let Claude make a file
 
 Type:
 
@@ -194,15 +194,17 @@ Type:
 Create a file called notes.md with three short sentences about what an eddy covariance flux tower measures.
 ```
 
-Before Claude changes anything, it **asks permission**. You see the file content it wants to write and a short list of choices:
+Claude Code starts in **auto mode** (the status line at the bottom shows the mode). In auto mode Claude does routine steps, like creating a file in your folder, **without asking**. A built-in safety check stops actions that look risky, or asks you first.
+
+When Claude does ask, you see what it wants to do and a short list of choices, for example:
 
 | Choice | What it means |
 |---|---|
-| **Yes** | Allow this one change |
-| **Yes, allow all edits during this session** | Do not ask again for file edits until you exit |
+| **Yes** | Allow this one action |
+| **Yes, and don't ask again …** | Allow this kind of action for the rest of the session |
 | **No** | Refuse. You can then type what Claude should do instead. |
 
-Use the **arrow keys** and **Enter** to pick **Yes**.
+Use the **arrow keys** and **Enter** to choose. You can switch modes with **Shift+Tab**; the [short workflow guide](01-short-workflow.md#modes-shifttab) explains the modes.
 
 > ✅ **Checkpoint:** Claude says it created `notes.md`. Ask `What files are in this folder now?` and it lists `notes.md`.
 

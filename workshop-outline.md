@@ -24,6 +24,7 @@ By the end of the session participants can:
 3. Set up a project folder with the structure and instructions that Claude Code reads.
 4. Plan a task first and execute it later, with checks along the way.
 5. Control how much context Claude gets for each phase of a task.
+6. Choose a model and effort level for the task at hand, switch modes, and use the project's skills and subagents (review, research, docs writing).
 
 ## Before the workshop (prerequisites)
 
@@ -105,7 +106,7 @@ Goal: everyone has Claude Code running in an empty or example folder.
 2. Create a folder for the workshop and move into it (`mkdir`, `cd`; explain each in one line).
 3. Start Claude Code (`claude`) and log in if needed.
 4. Send one simple prompt, such as asking Claude what it can see in the folder.
-5. Show the basics: how permissions are asked, how to stop, how to exit.
+5. Show the basics: auto mode (the start mode on Team/Enterprise: routine steps run without asking, risky ones are checked), how to stop, how to exit.
 
 **Checkpoint**: everyone sees the Claude Code prompt in their own folder. Facilitators help anyone who is stuck.
 
@@ -118,9 +119,9 @@ A very short tour of the facilitator's own workflow. Not a deep dive: participan
 The four steps:
 
 1. **Folder + template**: make a project folder and download `WORKFLOW.md`.
-2. **Scaffold**: one prompt makes Claude build `CLAUDE.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, the project folders and two commands (`/continue`, `/finish-phase`).
+2. **Scaffold**: one prompt makes Claude build `CLAUDE.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, the project folders, five commands (`/continue`, `/finish-phase`, `/review`, `/research`, `/write-docs`) and four helper subagents (`reviewer`, `researcher`, `docs-writer`, plus a specialist for the project type).
 3. **Plan**: in plan mode, Claude interviews you and writes the plan as small phases, each with done checks you can see. Phase 0 saves it to `docs/PLAN.md`.
-4. **Build, one phase at a time**: `/clear` → `/continue` → "go ahead" → `/finish-phase` (Claude checks and shows evidence, you look, Claude logs progress) → repeat.
+4. **Build, one phase at a time**: `/clear` → `/continue` → "go ahead" → `/finish-phase` (reviewer and specialist check, Claude shows evidence, you look, Claude logs progress) → repeat. Before planning: `/model opusplan` (Opus plans, Sonnet builds) and `/effort high`.
 
 The point to land: the chat is forgotten, files are not. The plan and the progress live in files, so every phase can start from a fresh session.
 
@@ -134,7 +135,7 @@ Participants follow Steps 1 and 2 of [the short workflow guide](guides/01-short-
 2. Start `claude` and send one prompt: `Read WORKFLOW.md and scaffold this project. Type: <coding|research|data>. Project: <one line>.`
 3. Copy their own material (data, notes, PDFs) into the new folders.
 
-**Checkpoint**: typing `/` in Claude Code shows `/continue` and `/finish-phase`. If not, `/exit` and start `claude` again.
+**Checkpoint**: typing `/` in Claude Code shows `/continue`, `/finish-phase`, `/review`, `/research` and `/write-docs`. If not, `/exit` and start `claude` again.
 
 ## 5. Hands-on: your own project (65 min)
 
@@ -152,9 +153,10 @@ Each participant works on their own project. Examples across the three project t
 If someone has no idea: offer two or three ready-made starter tasks. **TBD**: prepare these (ideally with small example data in the repo).
 
 ### Suggested flow for the 65 minutes
-1. **Plan (about 15 min)**: Step 3 of the guide. Plan mode, the planning prompt, answer the interview, approve. Phase 0 saves `docs/PLAN.md`. Do not build yet.
-2. **Build (about 40 min)**: Step 4 of the guide, one phase at a time: `/clear` → `/continue` → "go ahead" → `/finish-phase`. Each `/finish-phase` checks the done items and logs progress, so checking and recording happen inside the loop.
-3. **Wrap up your project (about 10 min)**: finish or pause the current phase with `/finish-phase`, so `docs/PROGRESS.md` shows where to pick up later.
+1. **Plan (about 15 min)**: Step 3 of the guide. `/model opusplan` and `/effort high`, plan mode, the planning prompt, answer the interview, approve. Phase 0 saves `docs/PLAN.md`. Do not build yet.
+2. **Toolbox talk (5 min, at the first check-in)**: slides 9-12 of `slides/01-introduction.pptx`: model and effort, modes, the helpers in the project (skills and subagents), and a one-slide look at hooks, MCP and plugins. Material: the "Work faster" section of the guide.
+3. **Build (about 35 min)**: Step 4 of the guide, `/effort medium`, then one phase at a time: `/clear` → `/continue` → "go ahead" → `/finish-phase`. Each `/finish-phase` checks the done items and logs progress, so checking and recording happen inside the loop.
+4. **Wrap up your project (about 10 min)**: finish or pause the current phase with `/finish-phase`, so `docs/PROGRESS.md` shows where to pick up later.
 
 ### Facilitation
 - With 10-15 participants, at least two people circulating (**TBD**: helpers).
@@ -180,7 +182,7 @@ If someone has no idea: offer two or three ready-made starter tasks. **TBD**: pr
 
 | Item | Status |
 |---|---|
-| Introduction slides (block 1) | Done: `slides/01-introduction.pptx` (built by `slides/build_intro.py`) |
+| Introduction slides (block 1) and toolbox slides (block 5 check-in) | Done: `slides/01-introduction.pptx` (built by `slides/build_intro.py`); slides 1-8 intro, 9-12 toolbox |
 | Install and terminal guide, per platform | Draft: `guides/00-install-and-terminal.md` |
 | Workflow guide (blocks 3-5) | Draft: `guides/01-short-workflow.md` + web version |
 | Project scaffold template (block 4) | Draft: `templates/WORKFLOW.md` |

@@ -41,7 +41,7 @@ Make a .gitignore that ignores data/raw/ and large output files, then commit eve
 Add one step to `.claude/skills/finish-phase/SKILL.md`, so `/finish-phase` saves a snapshot for you. Ask Claude:
 
 ```text
-Edit .claude/skills/finish-phase/SKILL.md: after step 3, add a step that commits all changes with a message like "docs: P1 read and check logger files".
+Edit .claude/skills/finish-phase/SKILL.md: after step 4, add a step that commits all changes with a message like "docs: P1 read and check logger files".
 ```
 
 > ✅ **Checkpoint:** after your next `/finish-phase`, run `git log --oneline`. You should see one line per finished phase.
