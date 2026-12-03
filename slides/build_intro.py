@@ -40,7 +40,7 @@ MID_BLUE = "1F6FA8"
 FONT = "AU Passata"
 FONT_LIGHT = "AU Passata Light"
 MONO = "Consolas"
-TOTAL = 8
+TOTAL = 12
 
 
 def rgb(h):
@@ -134,7 +134,7 @@ def notes(s, txt):
     s.notes_slide.notes_text_frame.text = txt
 
 
-def chrome(kicker, title, n):
+def chrome(kicker, title, n, tag=None):
     s = prs.slides.add_slide(BLANK)
     box(s, 0, 0, 13.333, 7.5, fill=WHITE)
     box(s, 0, 0, 0.18, 7.5, fill=AU_BLUE)  # brand edge
@@ -145,6 +145,8 @@ def chrome(kicker, title, n):
     text(s, 0.6, 7.06, 9, 0.3, [[("AARHUS UNIVERSITY", S(9, AU_BLUE, bold=True)),
                                   ("   Department of Ecoscience  ·  Arctic Ecosystem Ecology", S(9, GREY))]])
     text(s, 10.73, 7.06, 2.0, 0.3, [(f"{n} / {TOTAL}", S(9, GREY))], align="right")
+    if tag:
+        pill(s, 10.53, 0.38, 2.2, 0.34, tag, fill=GOLD, color=AU_DARK, size=9.5, bold=True, align="center")
     return s
 
 
@@ -269,7 +271,7 @@ text(s, 0.8, 4.05, 5.25, 1.85, [
 
 caps = [
     ("Reads files", "Opens your scripts, data, notes and PDFs to understand the project.", "read"),
-    ("Writes and edits", "Creates new files and changes existing ones, asking permission first.", "edit"),
+    ("Writes and edits", "Creates new files and changes existing ones. Risky actions are checked first.", "edit"),
     ("Runs commands", "Runs R, Python and other tools, reads the output and reacts to it.", "run"),
 ]
 for i, (t_, d, kind) in enumerate(caps):
@@ -300,6 +302,7 @@ for c in chips:
     x += w + 0.15
 notes(s, "1.1 (2 min). An AI assistant in the terminal that works directly on the files in a folder.\n"
          "It reads files, writes and edits files, and runs commands. Not only chat.\n"
+         "In auto mode (the start mode) routine steps run without asking; a safety check stops risky actions.\n"
          "Works on code, but equally on text, notes, data and documents.")
 
 # =============================================================================
@@ -519,8 +522,8 @@ notes(s, "1.5 (3 min). Vibe coding, prompt engineering, context engineering: inc
 s = chrome("Coming up in block 3", "The workflow in a nutshell", 8)
 chev = [
     ("Folder + template", "Make a project folder and download WORKFLOW.md."),
-    ("Scaffold", "One prompt: Claude builds CLAUDE.md, the plan and progress files, folders and two commands."),
-    ("Plan", "In plan mode, Claude interviews you and writes small phases with done-checks you can see."),
+    ("Scaffold", "One prompt: Claude builds CLAUDE.md, plan and progress files, folders, five commands and helper agents."),
+    ("Plan", "/model opusplan, then plan mode: Claude interviews you and writes small phases with visible done checks."),
     ("Build, phase by phase", "Each phase starts from a fresh session and ends with a check."),
 ]
 colors = [CYAN, TURQ, MID_BLUE, AU_BLUE]
@@ -536,7 +539,7 @@ for i, (t_, d) in enumerate(chev):
 
 text(s, 0.6, 3.85, 8, 0.3, [("THE BUILD LOOP  ·  STEP 4", S(11, CYAN, bold=True))])
 loop = [("/clear", "Fresh session"), ("/continue", "Reads plan + progress"), ("go ahead", "Claude builds the phase"),
-        ("/finish-phase", "Checks, shows evidence, logs")]
+        ("/finish-phase", "Review, evidence, log")]
 pw, pg = 2.2, 0.55
 for i, (cmd, sub) in enumerate(loop):
     x = 0.6 + i * (pw + pg)
@@ -562,8 +565,175 @@ for f in ["CLAUDE.md", "docs/PLAN.md", "docs/PROGRESS.md"]:
     fx += w + 0.15
 notes(s, "Preview only; block 3 shows it in more detail and blocks 4-5 use it.\n"
          "Four steps: folder + template, scaffold, plan, build one phase at a time.\n"
-         "Build loop: /clear, /continue, 'go ahead', /finish-phase, repeat.\n"
+         "Build loop: /clear, /continue, 'go ahead', /finish-phase, repeat. /finish-phase also runs the reviewer and specialist helpers.\n"
          "Point to land: the chat is forgotten, files are not. Next: block 2, open your terminal.")
+
+
+# =============================================================================
+# TOOLBOX (shown at the first hands-on check-in, block 5)
+# =============================================================================
+TAG = "TOOLBOX  ·  BLOCK 5"
+MODEL_COL = {"Opus": AU_BLUE, "Sonnet": TURQ, "Haiku": GREEN}
+
+# 9. Model and effort ----------------------------------------------------------
+s = chrome("Toolbox  ·  Model and effort", "Pick the model and effort for the task", 9, tag=TAG)
+pill(s, 0.6, 1.7, 5.8, 0.66, "", fill=AU_DARK)
+text(s, 0.85, 1.7, 5.4, 0.66, [[("/model opusplan", S(17, WHITE, bold=True, font=MONO)),
+                                 ("    one setting, two models", S(11.5, "9FC6E3"))]], anchor="middle")
+cards9 = [
+    (0.6, "PLAN MODE", "Opus", "/effort high", "Think long, decide well", AU_BLUE),
+    (3.6, "BUILD PHASES", "Sonnet", "/effort medium", "Fast, and saves your limit", TURQ),
+]
+for x, k, m, e, d, col in cards9:
+    arrow(s, x + 1.4, 2.4, x + 1.4, 2.7, color=GOLD, w=2.25)
+    box(s, x, 2.75, 2.8, 1.85, fill=col, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+    text(s, x + 0.25, 2.85, 2.4, 1.7, [
+        {"runs": [(k, S(10, GOLD, bold=True))], "after": 2},
+        {"runs": [(m, S(26, WHITE, bold=True))], "after": 2},
+        {"runs": [(e, S(12.5, WHITE, font=MONO, bold=True))], "after": 4},
+        {"runs": [(d, S(11.5, "DCEAF5"))]},
+    ], anchor="middle")
+box(s, 0.6, 4.8, 5.8, 0.75, fill=LIGHT)
+box(s, 0.6, 4.8, 0.07, 0.75, fill=GOLD)
+text(s, 0.85, 4.8, 5.45, 0.75, [[("Helpers pick their own model: ", S(12, AU_BLUE, bold=True)),
+                                  ("reviewer on Opus, the others on Sonnet.", S(12, GREY_DARK))]], anchor="middle")
+
+rows9 = [("Plan and interview", "Opus", "high"), ("Build a phase", "Sonnet", "medium"),
+         ("Hard bug, tricky statistics", "Opus", "ultrathink"), ("Manuscript or methods text", "Opus", "medium"),
+         ("Review", "Opus", "high"), ("Literature lookup", "Sonnet", "medium"),
+         ("Rename, reformat, summarise", "Haiku", "low")]
+TX0 = 6.95
+text(s, TX0, 1.7, 3.0, 0.3, [("TASK", S(10, CYAN, bold=True))])
+text(s, TX0 + 3.3, 1.7, 1.2, 0.3, [("MODEL", S(10, CYAN, bold=True))])
+text(s, TX0 + 4.55, 1.7, 1.3, 0.3, [("EFFORT", S(10, CYAN, bold=True))])
+for i, (t_, m, e) in enumerate(rows9):
+    y = 2.05 + i * 0.5
+    box(s, TX0, y + 0.49, 5.78, 0.01, fill=LINE)
+    text(s, TX0, y, 3.25, 0.5, [(t_, S(12.5, INK))], anchor="middle")
+    pill(s, TX0 + 3.3, y + 0.1, 1.05, 0.32, m, fill=MODEL_COL[m], color=WHITE, size=10.5, bold=True, align="center")
+    text(s, TX0 + 4.55, y, 1.3, 0.5, [(e, S(11.5, AU_BLUE, font=MONO, bold=True))], anchor="middle")
+
+chips9 = [("/model", "pick model + effort"), ("Alt+P", "Option+P on a Mac"), ("/effort high", "or low, medium, xhigh"),
+          ("ultrathink", "in one message"), ("/model sonnet", "hit the Opus limit?")]
+cw9 = (12.13 - 4 * 0.15) / 5
+for i, (c, d) in enumerate(chips9):
+    x = 0.6 + i * (cw9 + 0.15)
+    box(s, x, 5.95, cw9, 0.8, fill=LIGHT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12)
+    text(s, x, 5.95, cw9, 0.8, [{"runs": [(c, S(13, AU_BLUE, bold=True, font=MONO))], "align": "center", "after": 1},
+                                 {"runs": [(d, S(10, GREY_DARK))], "align": "center"}], anchor="middle")
+notes(s, "Toolbox talk, 5 min at the first check-in (after planning, before building). About 1.5 min for this slide.\n"
+         "opusplan: Opus while in plan mode, Sonnet while building. Effort: high for planning, medium for building.\n"
+         "Hard problem: write 'ultrathink' in the message. Opus limit hit: /model sonnet. Don't use /fast (costs extra credits).")
+
+# 10. Modes --------------------------------------------------------------------
+s = chrome("Toolbox  ·  Modes", "Shift+Tab switches the mode", 10, tag=TAG)
+modes = [("auto", "Routine steps run. A safety check stops risky actions.", AU_BLUE, WHITE, "start mode"),
+         ("manual", "Asks before every edit and command.", CYAN, WHITE, None),
+         ("accept edits", "Edits without asking, asks before commands.", GREEN, WHITE, None),
+         ("plan", "Reads and asks. Cannot change files.", GOLD, AU_DARK, None)]
+mw, mg = 2.6, 0.57
+for i, (name, d, col, fg, tagtxt) in enumerate(modes):
+    x = 0.6 + i * (mw + mg)
+    box(s, x, 1.95, mw, 1.55, fill=col, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
+    text(s, x + 0.2, 1.95, mw - 0.35, 1.55, [
+        {"runs": [(name, S(19, fg, bold=True))], "after": 3},
+        {"runs": [(d, S(11.5, fg))]},
+    ], anchor="middle")
+    if tagtxt:
+        pill(s, x + 0.2, 1.75, 1.15, 0.3, tagtxt, fill=GOLD, color=AU_DARK, size=9, bold=True, align="center")
+    if i < 3:
+        arrow(s, x + mw + 0.06, 2.72, x + mw + mg - 0.06, 2.72, color=GREY_DARK, w=1.75)
+# return arrow under the row: plan -> auto
+xr_end = 0.6 + 3 * (mw + mg) + mw / 2
+xr_start = 0.6 + mw / 2
+for (x1, y1, x2, y2, last) in [(xr_end, 3.52, xr_end, 3.85, False), (xr_end, 3.85, xr_start, 3.85, False),
+                               (xr_start, 3.85, xr_start, 3.55, True)]:
+    if last:
+        arrow(s, x1, y1, x2, y2, color=GREY_DARK, w=1.75)
+    else:
+        c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+        c.line.color.rgb = rgb(GREY_DARK)
+        c.line.width = Pt(1.75)
+text(s, 3.67, 3.9, 6.0, 0.35, [("Shift+Tab  ·  Windows: Alt+M if Shift+Tab does nothing", S(10.5, GREY_DARK))], align="center")
+
+uses = [("Building phases", "auto", "The normal mode. Watch what Claude does, and press Esc if it heads the wrong way. Auto is no guarantee.", AU_BLUE),
+        ("Planning", "plan", "Claude reads your files and interviews you, but cannot change anything until you approve the plan.", GOLD),
+        ("Want to approve every step?", "manual", "Use it for a sensitive step, for example anything that touches shared data.", CYAN)]
+uw = (12.13 - 2 * 0.25) / 3
+for i, (t_, m, d, col) in enumerate(uses):
+    x = 0.6 + i * (uw + 0.25)
+    box(s, x, 4.5, uw, 1.95, fill=LIGHT)
+    box(s, x, 4.5, uw, 0.07, fill=col)
+    text(s, x + 0.25, 4.7, uw - 0.45, 1.9, [
+        {"runs": [(t_, S(15, AU_BLUE, bold=True))], "after": 2},
+        {"runs": [("use ", S(12, GREY_DARK)), (m, S(12, AU_BLUE, bold=True, font=MONO))], "after": 6},
+        {"runs": [(d, S(12, GREY_DARK))]},
+    ])
+notes(s, "About 1 min. Team/Enterprise sessions start in auto mode: routine steps run without asking, a classifier blocks risky actions.\n"
+         "Shift+Tab cycles auto, manual, accept edits, plan. Plan mode for planning; auto for building. Esc stops Claude at any time.")
+
+# 11. Helpers: skills and subagents ---------------------------------------------
+s = chrome("Toolbox  ·  Skills and subagents", "Helpers built into your project", 11, tag=TAG)
+C1, C2, C3 = 0.6, 3.75, 8.35
+W1, W2, W3 = 2.35, 3.85, 4.38
+text(s, C1, 1.6, W1, 0.3, [("YOU TYPE  ·  skill", S(10, CYAN, bold=True))])
+text(s, C2, 1.6, W2, 0.3, [("HELPER  ·  subagent, fresh context", S(10, CYAN, bold=True))])
+text(s, C3, 1.6, W3, 0.3, [("REPORTS BACK", S(10, CYAN, bold=True))])
+agents = [("reviewer", "Opus", "Problems and suggestions for the phase"),
+          ("specialist", "Sonnet", "Data QC, script test or citation check"),
+          ("researcher", "Sonnet", "Summary with sources, saved in docs/research/"),
+          ("docs-writer", "Sonnet", "README, metadata or a methods paragraph")]
+skills = ["/review", "/finish-phase", "/research", "/write-docs"]
+RH, R0 = 0.66, 1.98
+for i, ((a, m, out), sk) in enumerate(zip(agents, skills)):
+    y = R0 + i * (RH + 0.24)
+    cy = y + RH / 2
+    pill(s, C1, y, W1, RH, sk, fill=AU_DARK, color=WHITE, size=13, bold=True, font=MONO, align="center")
+    box(s, C2, y, W2, RH, fill=WHITE, line=AU_BLUE, lw=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.18)
+    text(s, C2 + 0.2, y, 2.3, RH, [(a, S(14, AU_BLUE, bold=True, font=MONO))], anchor="middle")
+    pill(s, C2 + W2 - 1.2, y + 0.17, 1.02, 0.32, m, fill=MODEL_COL[m], color=WHITE, size=10, bold=True, align="center")
+    box(s, C3, y, W3, RH, fill=LIGHT)
+    text(s, C3 + 0.2, y, W3 - 0.3, RH, [(out, S(12, GREY_DARK))], anchor="middle")
+    arrow(s, C1 + W1 + 0.06, cy, C2 - 0.06, cy, color=GOLD, w=2)
+    arrow(s, C2 + W2 + 0.06, cy, C3 - 0.06, cy, color="9AA8B5", w=1.5)
+# /finish-phase also calls the reviewer
+y1 = R0 + RH / 2
+y2 = R0 + (RH + 0.24) + RH / 2
+arrow(s, C1 + W1 + 0.06, y2 - 0.12, C2 - 0.06, y1 + 0.2, color=GOLD, w=2)
+text(s, C1, R0 + 4 * (RH + 0.24) - 0.12, 7.5, 0.35,
+     [("Specialist by project type: data-qc (data), code-checker (coding), citation-checker (research)", S(10.5, GREY_DARK, italic=True))])
+box(s, 0.6, 5.9, 12.13, 0.85, fill=AU_BLUE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12)
+text(s, 0.9, 5.9, 11.6, 0.85, [[("Fresh context, summary back.  ", S(16, GOLD, bold=True)),
+                                 ("The helper does the reading. Your main conversation only gets the result.", S(15, WHITE))]],
+     anchor="middle")
+notes(s, "About 2 min. A skill is a command you type; its instructions live in .claude/skills/. A subagent is a helper with its own fresh context, defined in .claude/agents/ with its own model.\n"
+         "/finish-phase runs the reviewer (Opus) and the specialist for your project type. /research saves answers in docs/research/ because the chat is forgotten, files are not.\n"
+         "Open the files: they are plain text and you can change them.")
+
+# 12. More tools ------------------------------------------------------------------
+s = chrome("Toolbox  ·  Beyond the workshop", "More tools: hooks, MCP and plugins", 12, tag=TAG)
+more = [("Hooks", "->|", "Commands that run automatically at set moments, for example before every file edit.",
+         "Block any edit to data/raw/."),
+        ("MCP servers", "<->", "Connect Claude to outside tools and data sources.",
+         "Search a literature database, or read from a shared data portal."),
+        ("Plugins", "[+]", "Ready-made bundles of skills, subagents, hooks and MCP servers.",
+         "Type /plugin to browse and install.")]
+mw12 = (12.13 - 2 * 0.3) / 3
+for i, (t_, glyph, d, ex) in enumerate(more):
+    x = 0.6 + i * (mw12 + 0.3)
+    box(s, x, 1.8, mw12, 3.35, fill=LIGHT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
+    box(s, x + 0.3, 2.1, 0.9, 0.9, fill=AU_BLUE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.18)
+    text(s, x + 0.3, 2.1, 0.9, 0.9, [(glyph, S(17, WHITE, bold=True, font=MONO))], anchor="middle", align="center")
+    text(s, x + 0.3, 3.2, mw12 - 0.6, 2.2, [
+        {"runs": [(t_, S(19, AU_BLUE, bold=True))], "after": 4},
+        {"runs": [(d, S(12.5, GREY_DARK))], "after": 8},
+        {"runs": [("e.g. ", S(11.5, GREY, bold=True)), (ex, S(11.5, GREY_DARK, italic=True))]},
+    ])
+text(s, 0.6, 5.5, 12.13, 0.8, [("Not needed today. Come back to these when the plan-and-build loop feels natural.",
+                                  S(16, AU_BLUE, italic=True))], anchor="middle")
+notes(s, "About 30 seconds. Just name them so people recognise the words.\n"
+         "Hooks: automatic commands at set moments. MCP: connections to outside tools and data. Plugins: bundles of all of the above, browsed with /plugin.\n"
+         "Then: back to work. /effort medium, /clear, /continue.")
 
 prs.save(OUT)
 print("saved", OUT)

@@ -84,7 +84,7 @@ Read WORKFLOW.md and scaffold this project. Type: coding. Project: clean and plo
 Read WORKFLOW.md and scaffold this project. Type: research. Project: write a structured literature summary on Arctic shrub expansion.
 ```
 
-Claude asks before it creates files. Choose **Yes** (or "Yes, allow all edits during this session"). The two command files go in the protected `.claude/` folder, so Claude asks once more for those. Choose **Yes** again.
+Claude Code starts in **auto mode**: it creates the project files without asking you each time. The helper files go in the protected `.claude/` folder, so Claude asks before it writes those. Choose **Yes** (or the option that allows it for the whole session).
 
 You should now have this (example for type `data`):
 
@@ -96,9 +96,18 @@ soiltemp-2024/
 │  ├─ PLAN.md                    empty until Step 3
 │  └─ PROGRESS.md                empty log
 ├─ data/raw/  data/processed/  metadata/
-└─ .claude/skills/
-   ├─ continue/SKILL.md          the /continue command
-   └─ finish-phase/SKILL.md      the /finish-phase command
+└─ .claude/
+   ├─ skills/                    commands you type
+   │  ├─ continue/               /continue      start the next phase
+   │  ├─ finish-phase/           /finish-phase  check and close a phase
+   │  ├─ review/                 /review        independent review
+   │  ├─ research/               /research      look something up
+   │  └─ write-docs/             /write-docs    write documentation
+   └─ agents/                    helpers with their own fresh context
+      ├─ reviewer.md             checks a phase (Opus)
+      ├─ researcher.md           web and literature lookups (Sonnet)
+      ├─ docs-writer.md          README, metadata, methods text (Sonnet)
+      └─ data-qc.md              specialist for your project type (Sonnet)
 ```
 
 | Type | Project folders |
@@ -107,7 +116,13 @@ soiltemp-2024/
 | `research` | `literature/` `notes/` `drafts/` |
 | `data` | `data/raw/` `data/processed/` `metadata/` |
 
-> ✅ **Checkpoint:** type `/` in Claude Code. The list should show `/continue` and `/finish-phase`.
+| Type | Specialist helper |
+|---|---|
+| `coding` | `code-checker`: runs your scripts and checks the output |
+| `research` | `citation-checker`: checks that every citation and claim has a real source |
+| `data` | `data-qc`: checks row counts, gaps, value ranges, units and metadata |
+
+> ✅ **Checkpoint:** type `/` in Claude Code. The list should show `/continue`, `/finish-phase`, `/review`, `/research` and `/write-docs`.
 > Not there? Type `/exit`, then start `claude` again.
 
 ---
@@ -118,14 +133,24 @@ Planning is the step with the biggest payoff. You do not write a specification: 
 
 ```mermaid
 flowchart LR
-  A["Shift+Tab<br/>until plan mode"] --> B["Send the<br/>planning prompt"]
+  M["/model opusplan<br/>/effort high"] --> A["Shift+Tab<br/>until plan mode"]
+  A --> B["Send the<br/>planning prompt"]
   B --> C["Answer<br/>Claude's questions"]
   C --> D["Read the plan<br/>and approve"]
   D --> E["Phase 0 saves<br/>docs/PLAN.md"]
 ```
 
-1. Press **Shift+Tab** until the status line at the bottom says **plan mode**. In plan mode Claude can read and ask, but it cannot change files.
-2. Send the planning prompt. Replace the text in `[...]`:
+1. Choose the model and effort for planning. Type these two commands, pressing **Enter** after each:
+
+   ```text
+   /model opusplan
+   /effort high
+   ```
+
+   `opusplan` uses Opus, the strongest model, while you plan, and Sonnet, which is faster, while Claude builds. `high` effort makes Claude think longer before it answers. [Work faster](#work-faster-models-effort-modes-and-helpers) explains why.
+
+2. Press **Shift+Tab** until the status line at the bottom says **plan mode**. In plan mode Claude can read and ask, but it cannot change files.
+3. Send the planning prompt. Replace the text in `[...]`:
 
    ```text
    I want to [goal, for whom, what material is already in this folder].
@@ -140,9 +165,9 @@ flowchart LR
    Example of a filled-in first line:
    `I want to clean and plot half-hourly CO2 flux data from data/raw/flux_2024.csv for a field report.`
 
-3. Answer the questions. They appear as multiple-choice boxes. Pick an option with the arrow keys and Enter, or choose **Other** to type your own answer.
-4. Read the plan. Is it wrong? Say so and Claude revises it. Is it right? Approve it, and if the dialog offers to **clear context**, take that option.
-5. Claude runs Phase 0: it saves the plan to `docs/PLAN.md`, writes a first line in `docs/PROGRESS.md`, and stops.
+4. Answer the questions. They appear as multiple-choice boxes. Pick an option with the arrow keys and Enter, or choose **Other** to type your own answer.
+5. Read the plan. Is it wrong? Say so and Claude revises it. Is it right? Approve it, and if the dialog offers to **clear context**, take that option.
+6. Claude runs Phase 0: it saves the plan to `docs/PLAN.md`, writes a first line in `docs/PROGRESS.md`, and stops.
 
 **A good done check is something you can see.**
 
@@ -159,14 +184,20 @@ flowchart LR
 
 ## Step 4: Build one phase at a time
 
-Each phase gets a fresh, empty conversation. The two commands from the scaffold do the talking for you.
+Each phase gets a fresh, empty conversation. The commands from the scaffold do the talking for you.
+
+Before the first phase, set the effort back to normal. Building a well-planned phase does not need long thinking, and it is faster:
+
+```text
+/effort medium
+```
 
 ```mermaid
 flowchart TD
   A["/clear<br/>fresh conversation"] --> B["/continue<br/>Claude says which phase is next"]
   B --> C["You: go ahead"]
   C --> D["Claude builds the phase<br/>(you watch; Esc to stop)"]
-  D --> E["/finish-phase<br/>Claude checks each done item"]
+  D --> E["/finish-phase<br/>reviewer + specialist check,<br/>Claude shows evidence"]
   E --> F{"You look:<br/>is it OK?"}
   F -->|no: say what is wrong| D
   F -->|OK| G["Claude logs PROGRESS.md<br/>and ticks the phase"]
@@ -180,13 +211,91 @@ flowchart TD
 |---|---|
 | `/clear` | Empties the conversation. The files stay. |
 | `/continue` | Claude reads PLAN and PROGRESS, tells you the next phase and its done checks, and waits. |
-| `go ahead` | Claude builds the phase. It asks before it edits files or runs commands. |
-| `/finish-phase` | Claude checks each done item and shows you the evidence. Then it asks you to look. |
+| `go ahead` | Claude builds the phase. In auto mode it does routine steps without asking. |
+| `/finish-phase` | The reviewer and the specialist check the phase in their own fresh context. Claude shows you the evidence for each done item and their findings. Then it asks you to look. |
 | `OK` | Claude writes a PROGRESS entry and ticks the phase in PLAN. |
 
 Watch the first minute of each phase. If Claude heads the wrong way, press **Esc** at once and say what you want instead.
 
 > ✅ **Checkpoint:** after your first `/finish-phase`, P1 is ticked in `docs/PLAN.md` and `docs/PROGRESS.md` has one entry.
+
+---
+
+## Work faster: models, effort, modes and helpers
+
+The workflow runs without changing anything here. These settings make it faster and better, and they save your usage limit.
+
+### Choose the model and effort
+
+A **model** is the AI that does the work. Bigger models think better, but they are slower and use more of your usage limit. **Effort** sets how long Claude thinks before it answers: `low`, `medium`, `high`, `xhigh` or `max`.
+
+| Task | Model | Effort |
+|---|---|---|
+| Plan and interview (plan mode) | Opus, through `opusplan` | `high` |
+| Build a phase: scripts, cleaning, plots | Sonnet, through `opusplan` | `medium` |
+| Hard bug, tricky statistics, choosing a gap-filling method | Opus | write `ultrathink` in your message |
+| Manuscript or methods text | Opus (`/model opus`) | `medium` |
+| Review (`/review`, `/finish-phase`) | Opus (the reviewer helper does this for you) | `high` |
+| Web or literature lookup (`/research`) | Sonnet (the researcher helper does this for you) | `medium` |
+| Simple, mechanical work: rename files, reformat a table, summarise a log | Haiku (`/model haiku`) | `low` |
+
+**Three rules are enough for the workshop:**
+
+1. Use `/model opusplan` once. It plans with Opus and builds with Sonnet.
+2. Stuck on something hard? Write `ultrathink` anywhere in your message. Claude thinks much longer, for that one message only.
+3. Claude says you hit your Opus limit? Type `/model sonnet` and keep working.
+
+### Switch model and effort
+
+| Type or press | What it does |
+|---|---|
+| `/model` | Opens the model list. **Up/Down** picks a model, **Left/Right** sets the effort, **Enter** switches and keeps it as your default, **s** switches for this session only. |
+| `/model opusplan` | Switches straight to a model. Also: `/model opus`, `/model sonnet`, `/model haiku` |
+| **Alt+P** (Windows, Linux) or **Option+P** (macOS) | Opens the model switcher. On macOS this works only if your terminal treats Option as Meta; otherwise use `/model`. |
+| `/effort` | Opens a slider for the effort level |
+| `/effort high` | Sets the effort straight away. Also: `low`, `medium`, `xhigh`, `max` |
+| `ultrathink` in a message | Extra-deep thinking for that one message |
+| `/status` | Shows the model you are using |
+| `/usage` | Shows how much of your usage limit you have used |
+
+Do not use `/fast` in the workshop. It costs extra usage credits.
+
+### Modes: Shift+Tab
+
+The **mode** decides how much Claude may do without asking. Press **Shift+Tab** to move to the next mode. The status line at the bottom shows the current one. On Windows, if Shift+Tab does nothing, press **Alt+M**.
+
+```mermaid
+flowchart LR
+  A["auto<br/>(start mode)"] --> B["manual"]
+  B --> C["accept edits"]
+  C --> D["plan"]
+  D --> A
+```
+
+| Mode | What Claude may do | Use it for |
+|---|---|---|
+| **auto** | Routine steps run without asking. A safety check blocks risky actions or asks you first. | Building phases (the normal mode) |
+| **manual** | Asks before every edit and every command | When you want to approve each step |
+| **accept edits** | Edits files without asking, asks before commands | Rarely needed in this workshop |
+| **plan** | Reads and asks questions, but cannot change files | Planning (Step 3) and plan changes |
+
+Auto mode is not a guarantee. Watch what Claude does, and press **Esc** if it heads the wrong way.
+
+### Helpers: skills and subagents
+
+Your project comes with ready-made helpers in `.claude/`:
+
+- A **skill** is a command you type, such as `/review`. Its instructions are in `.claude/skills/<name>/SKILL.md`.
+- A **subagent** is a helper with its own, fresh context. It does one job and reports back with a short summary, so your main conversation stays small and focused. Its instructions are in `.claude/agents/<name>.md`, including the model it uses.
+
+| Command | Helper | Use it when | Example |
+|---|---|---|---|
+| `/review` | `reviewer` (Opus) | You want a second opinion in the middle of a phase. `/finish-phase` runs it on its own. | `/review check the unit conversions` |
+| `/research <question>` | `researcher` (Sonnet) | You need facts from the web or the literature. The answer is saved in `docs/research/`. | `/research Which gap-filling methods are used for Arctic CO2 flux data?` |
+| `/write-docs <what>` | `docs-writer` (Sonnet) | You need a README, metadata or a methods paragraph written from your files | `/write-docs variable descriptions for metadata/` |
+| (automatic) | your specialist (Sonnet) | `/finish-phase` runs it next to the reviewer | – |
+
+Open any of these files to see exactly what the helper is told to do. They are plain text, and you can change them.
 
 ---
 
@@ -212,12 +321,18 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
 
 | Key or command | What it does |
 |---|---|
-| **Shift+Tab** | Switch mode: normal → accept edits → plan mode |
+| **Shift+Tab** | Switch mode: auto → manual → accept edits → plan |
 | **Esc** | Stop Claude now |
 | **Esc Esc** or `/rewind` | Undo: go back to an earlier point |
 | `/clear` | Fresh, empty conversation (files stay) |
 | `/continue` | Start the next phase |
-| `/finish-phase` | Check and close the current phase |
+| `/finish-phase` | Check and close the current phase (with the reviewer and the specialist) |
+| `/review` | Independent review by the reviewer helper |
+| `/research <question>` | Look something up; the answer is saved in `docs/research/` |
+| `/write-docs <what>` | Write a README, metadata or methods text |
+| `/model opusplan` | Opus plans, Sonnet builds. **Alt+P** (Option+P on macOS) switches model. |
+| `/effort high` / `/effort medium` | Think longer (planning) / normal (building) |
+| `ultrathink` | Write it in a message for extra-deep thinking |
 | `/compact` | Shrink a long conversation in the middle of a phase |
 | `/exit` | Leave Claude Code |
 

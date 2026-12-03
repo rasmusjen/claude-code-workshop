@@ -227,7 +227,7 @@ curl -L -o WORKFLOW.md https://raw.githubusercontent.com/rasmusjen/claude-code-w
     <button class="tab" role="tab" aria-selected="false" data-type="research">Research</button>
   </div>
   <div class="cmd wrap-text"><pre id="scaffold-prompt">Read WORKFLOW.md and scaffold this project. Type: data. Project: document and QC my 2024 soil temperature logger files.</pre><button class="copy" type="button">Copy</button></div>
-  <p>Claude asks before it creates files: choose <b>Yes</b>. The two command files go in the protected <code>.claude/</code> folder, so it asks once more. Choose <b>Yes</b> again.</p>
+  <p>Claude Code starts in <b>auto mode</b>: it creates the project files without asking each time. The helper files go in the protected <code>.claude/</code> folder, so it asks before writing those. Choose <b>Yes</b>.</p>
 <pre class="tree" id="tree">soiltemp-2024/
 ├─ WORKFLOW.md
 ├─ CLAUDE.md                  <span class="c">rules Claude reads every session</span>
@@ -235,10 +235,19 @@ curl -L -o WORKFLOW.md https://raw.githubusercontent.com/rasmusjen/claude-code-w
 │  ├─ PLAN.md                 <span class="c">empty until step 3</span>
 │  └─ PROGRESS.md             <span class="c">empty log</span>
 ├─ <span id="tree-folders">data/raw/  data/processed/  metadata/</span>
-└─ .claude/skills/
-   ├─ continue/               <span class="c">the /continue command</span>
-   └─ finish-phase/           <span class="c">the /finish-phase command</span></pre>
-  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> type <code>/</code> in Claude Code. The list shows <code>/continue</code> and <code>/finish-phase</code>. Not there? Type <code>/exit</code>, then <code>claude</code> again.</span></div>
+└─ .claude/
+   ├─ skills/                 <span class="c">commands you type</span>
+   │  ├─ continue/            <span class="c">/continue: start the next phase</span>
+   │  ├─ finish-phase/        <span class="c">/finish-phase: check and close</span>
+   │  ├─ review/              <span class="c">/review: independent review</span>
+   │  ├─ research/            <span class="c">/research: look something up</span>
+   │  └─ write-docs/          <span class="c">/write-docs: write documentation</span>
+   └─ agents/                 <span class="c">helpers with their own fresh context</span>
+      ├─ reviewer.md          <span class="c">checks a phase (Opus)</span>
+      ├─ researcher.md        <span class="c">web and literature lookups (Sonnet)</span>
+      ├─ docs-writer.md       <span class="c">README, metadata, methods (Sonnet)</span>
+      └─ <span id="tree-spec">data-qc.md           </span><span class="c">specialist for your type (Sonnet)</span></pre>
+  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> type <code>/</code> in Claude Code. The list shows <code>/continue</code>, <code>/finish-phase</code>, <code>/review</code>, <code>/research</code> and <code>/write-docs</code>. Not there? Type <code>/exit</code>, then <code>claude</code> again.</span></div>
 </section>
 
 <!-- STEP 3 -->
@@ -246,12 +255,16 @@ curl -L -o WORKFLOW.md https://raw.githubusercontent.com/rasmusjen/claude-code-w
   <div class="step-head"><span class="num">3</span><h2 id="s3">Plan, and let Claude interview you</h2></div>
   <p>You do not write a specification. Claude asks you questions, then writes the plan as small phases.</p>
   <ol class="flow">
+    <li><code>/model opusplan</code> and <code>/effort high</code></li>
     <li><kbd>Shift+Tab</kbd> until <b>plan mode</b></li>
     <li>Send the prompt below</li>
     <li>Answer the questions</li>
     <li>Approve the plan</li>
     <li>Phase 0 saves <code>docs/PLAN.md</code></li>
   </ol>
+  <div class="cmd"><pre>/model opusplan
+/effort high</pre><button class="copy" type="button">Copy</button></div>
+  <p class="muted"><code>opusplan</code> plans with Opus, the strongest model, and builds with Sonnet, which is faster. <code>high</code> effort makes Claude think longer. Type each line and press <kbd>Enter</kbd>. <a href="#wf">Why?</a></p>
   <p class="prompt-label">Planning prompt. Replace the text in <code>[…]</code>.</p>
   <div class="cmd wrap-text"><pre>I want to [goal, for whom, what material is already in this folder].
 
@@ -275,7 +288,8 @@ Phase 0: save the plan to docs/PLAN.md in the format described in CLAUDE.md, add
 <!-- STEP 4 -->
 <section class="step build" aria-labelledby="s4">
   <div class="step-head"><span class="num">4</span><h2 id="s4">Build one phase at a time</h2></div>
-  <p>Every phase starts from an empty conversation. Two commands from the scaffold do the talking for you.</p>
+  <p>Every phase starts from an empty conversation. The commands from the scaffold do the talking for you. Before the first phase, set the effort back to normal:</p>
+  <div class="cmd"><pre>/effort medium</pre><button class="copy" type="button">Copy</button></div>
   <svg class="loop" viewBox="0 0 540 330" role="img" aria-label="Build loop: /clear, /continue, you say go ahead, Claude builds, /finish-phase checks and you approve, then back to /clear for the next phase.">
     <defs>
       <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -302,7 +316,7 @@ Phase 0: save the plan to docs/PLAN.md in the format described in CLAUDE.md, add
     <text class="lbl" x="152" y="279">Claude builds</text><text class="sub" x="152" y="294">you watch · Esc to steer</text>
 
     <rect class="pill you" x="10" y="119" width="140" height="44" rx="22"/>
-    <text class="lbl" x="80" y="139">/finish-phase</text><text class="sub" x="80" y="154">checks · you say OK</text>
+    <text class="lbl" x="80" y="139">/finish-phase</text><text class="sub" x="80" y="154">review · you say OK</text>
 
     <text class="mid" x="270" y="178">one phase</text>
     <text class="mid2" x="270" y="200">= one fresh session</text>
@@ -312,12 +326,74 @@ Phase 0: save the plan to docs/PLAN.md in the format described in CLAUDE.md, add
     <tbody>
       <tr><td><code>/clear</code></td><td>Empties the conversation. The files stay.</td></tr>
       <tr><td><code>/continue</code></td><td>Claude reads PLAN and PROGRESS, names the next phase and its done checks, and waits.</td></tr>
-      <tr><td><code>go ahead</code></td><td>Claude builds the phase. It asks before it edits files or runs commands.</td></tr>
-      <tr><td><code>/finish-phase</code></td><td>Claude checks each done item, shows you the evidence, and asks you to look.</td></tr>
+      <tr><td><code>go ahead</code></td><td>Claude builds the phase. In auto mode it does routine steps without asking.</td></tr>
+      <tr><td><code>/finish-phase</code></td><td>The reviewer and the specialist check the phase in their own fresh context. Claude shows you the evidence for each done item and their findings, and asks you to look.</td></tr>
       <tr><td><code>OK</code></td><td>Claude adds a PROGRESS entry and ticks the phase. Not OK? Say what is wrong, and it fixes it.</td></tr>
     </tbody>
   </table></div>
   <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> after your first <code>/finish-phase</code>, P1 is ticked in <code>docs/PLAN.md</code>.</span></div>
+</section>
+
+<!-- WORK FASTER -->
+<section class="step setup" aria-labelledby="wf">
+  <h2 id="wf">Work faster: models, effort, modes and helpers</h2>
+  <p class="muted">The workflow runs without changing anything here. These settings make it faster and better, and they save your usage limit.</p>
+
+  <h3>Choose the model and effort</h3>
+  <p>A <b>model</b> is the AI that does the work: bigger models think better, but are slower and use more of your limit. <b>Effort</b> sets how long Claude thinks before it answers.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Task</th><th>Model</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr><td>Plan and interview</td><td>Opus, through <code>opusplan</code></td><td><code>high</code></td></tr>
+      <tr><td>Build a phase</td><td>Sonnet, through <code>opusplan</code></td><td><code>medium</code></td></tr>
+      <tr><td>Hard bug, tricky statistics</td><td>Opus</td><td><code>ultrathink</code> in your message</td></tr>
+      <tr><td>Manuscript or methods text</td><td>Opus (<code>/model opus</code>)</td><td><code>medium</code></td></tr>
+      <tr><td>Review</td><td>Opus (the reviewer helper)</td><td><code>high</code></td></tr>
+      <tr><td>Literature lookup</td><td>Sonnet (the researcher helper)</td><td><code>medium</code></td></tr>
+      <tr><td>Rename, reformat, summarise</td><td>Haiku (<code>/model haiku</code>)</td><td><code>low</code></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Three rules are enough:</b> use <code>/model opusplan</code> once · stuck on something hard? write <code>ultrathink</code> in your message · hit the Opus limit? type <code>/model sonnet</code>.</p>
+
+  <h3>Switch model and effort</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Type or press</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/model</code></td><td>Model list. Up/Down picks a model, Left/Right sets the effort, <kbd>Enter</kbd> keeps it as default, <kbd>s</kbd> this session only.</td></tr>
+      <tr><td><code>/model opusplan</code></td><td>Switch straight to a model. Also <code>opus</code>, <code>sonnet</code>, <code>haiku</code>.</td></tr>
+      <tr><td><kbd>Alt+P</kbd> · <kbd>Option+P</kbd></td><td>Model switcher shortcut (Windows/Linux · macOS, if your terminal treats Option as Meta).</td></tr>
+      <tr><td><code>/effort high</code></td><td>Set the effort: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>. <code>/effort</code> alone opens a slider.</td></tr>
+      <tr><td><code>ultrathink</code></td><td>In a message: extra-deep thinking for that one message.</td></tr>
+      <tr><td><code>/status</code> · <code>/usage</code></td><td>Show the current model · show how much of your limit you have used.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Do not use <code>/fast</code> in the workshop. It costs extra usage credits.</p>
+
+  <h3>Modes: Shift+Tab</h3>
+  <p><kbd>Shift+Tab</kbd> moves to the next mode: <b>auto → manual → accept edits → plan</b>. The status line shows the current one. On Windows, if Shift+Tab does nothing, press <kbd>Alt+M</kbd>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Mode</th><th>What Claude may do</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><b>auto</b></td><td>Routine steps run without asking. A safety check blocks risky actions or asks you.</td><td>Building (the normal mode)</td></tr>
+      <tr><td><b>manual</b></td><td>Asks before every edit and command</td><td>Approving each step</td></tr>
+      <tr><td><b>accept edits</b></td><td>Edits without asking, asks before commands</td><td>Rarely needed here</td></tr>
+      <tr><td><b>plan</b></td><td>Reads and asks, cannot change files</td><td>Planning and plan changes</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Auto mode is not a guarantee. Watch what Claude does, and press <kbd>Esc</kbd> if it heads the wrong way.</p>
+
+  <h3>Helpers: skills and subagents</h3>
+  <p>A <b>skill</b> is a command you type (<code>.claude/skills/</code>). A <b>subagent</b> is a helper with its own fresh context that reports back with a short summary, so your main conversation stays small (<code>.claude/agents/</code>).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Command</th><th>Helper</th><th>Use it when</th></tr></thead>
+    <tbody>
+      <tr><td><code>/review</code></td><td>reviewer (Opus)</td><td>You want a second opinion mid-phase. <code>/finish-phase</code> runs it on its own.</td></tr>
+      <tr><td><code>/research &lt;question&gt;</code></td><td>researcher (Sonnet)</td><td>You need facts from the web or literature. Saved in <code>docs/research/</code>.</td></tr>
+      <tr><td><code>/write-docs &lt;what&gt;</code></td><td>docs-writer (Sonnet)</td><td>You need a README, metadata or a methods paragraph.</td></tr>
+      <tr><td>(automatic)</td><td>specialist (Sonnet)</td><td><code>/finish-phase</code> runs it: <code>data-qc</code>, <code>code-checker</code> or <code>citation-checker</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Example: <code>/research Which gap-filling methods are used for Arctic CO2 flux data?</code></p>
 </section>
 
 <!-- RESCUE -->
@@ -342,12 +418,18 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
 <section aria-labelledby="cs" style="display:flex;flex-direction:column;gap:14px">
   <h2 id="cs">Cheat sheet</h2>
   <div class="keys">
-    <div class="key"><b>Shift+Tab</b><span class="muted">Switch mode: normal → accept edits → plan</span></div>
+    <div class="key"><b>Shift+Tab</b><span class="muted">Switch mode: auto → manual → accept edits → plan</span></div>
     <div class="key"><b>Esc</b><span class="muted">Stop Claude now</span></div>
     <div class="key"><b>Esc Esc · /rewind</b><span class="muted">Undo: go back to an earlier point</span></div>
     <div class="key"><b>/clear</b><span class="muted">Fresh, empty conversation (files stay)</span></div>
     <div class="key"><b>/continue</b><span class="muted">Start the next phase</span></div>
-    <div class="key"><b>/finish-phase</b><span class="muted">Check and close the current phase</span></div>
+    <div class="key"><b>/finish-phase</b><span class="muted">Check and close the current phase (with reviewer and specialist)</span></div>
+    <div class="key"><b>/review</b><span class="muted">Independent review by the reviewer helper</span></div>
+    <div class="key"><b>/research &lt;question&gt;</b><span class="muted">Look something up; saved in docs/research/</span></div>
+    <div class="key"><b>/write-docs &lt;what&gt;</b><span class="muted">README, metadata or methods text</span></div>
+    <div class="key"><b>/model opusplan · Alt+P</b><span class="muted">Opus plans, Sonnet builds · switch model</span></div>
+    <div class="key"><b>/effort high · medium</b><span class="muted">Think longer (planning) · normal (building)</span></div>
+    <div class="key"><b>ultrathink</b><span class="muted">In a message: extra-deep thinking</span></div>
     <div class="key"><b>/compact</b><span class="muted">Shrink a long conversation mid-phase</span></div>
     <div class="key"><b>/exit</b><span class="muted">Leave Claude Code</span></div>
   </div>
@@ -399,9 +481,9 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
 
   // Project type tabs
   var TYPES = {
-    data: { p: 'document and QC my 2024 soil temperature logger files.', f: 'data/raw/  data/processed/  metadata/' },
-    coding: { p: 'clean and plot half-hourly CO2 flux data for a field report.', f: 'data/raw/  scripts/  output/' },
-    research: { p: 'write a structured literature summary on Arctic shrub expansion.', f: 'literature/  notes/  drafts/' }
+    data: { p: 'document and QC my 2024 soil temperature logger files.', f: 'data/raw/  data/processed/  metadata/', s: 'data-qc.md           ' },
+    coding: { p: 'clean and plot half-hourly CO2 flux data for a field report.', f: 'data/raw/  scripts/  output/', s: 'code-checker.md      ' },
+    research: { p: 'write a structured literature summary on Arctic shrub expansion.', f: 'literature/  notes/  drafts/', s: 'citation-checker.md  ' }
   };
   var typeTabs = document.querySelectorAll('[data-type]');
   typeTabs.forEach(function (t) {
@@ -411,6 +493,7 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
       document.getElementById('scaffold-prompt').textContent =
         'Read WORKFLOW.md and scaffold this project. Type: ' + k + '. Project: ' + TYPES[k].p;
       document.getElementById('tree-folders').textContent = TYPES[k].f;
+      document.getElementById('tree-spec').textContent = TYPES[k].s;
     });
   });
 })();
