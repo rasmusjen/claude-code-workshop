@@ -4,8 +4,16 @@ All notable changes to the workshop material. Newest first. Each change is liste
 
 ## 2026-12-04
 
+### Added
+
+- Scaffold: a "Scientific integrity" section in the project's `CLAUDE.md`. Claude must never invent a reference, DOI or result. It must cite papers and datasets with a DOI link that it has checked in Crossref or DataCite, must not cite retracted papers as support, must cite software with its version and own citation, and must make every number come from a script or file in the project. (#8)
+- Scaffold: a `/check-sources [file]` command and a `citation-checker` helper for every project type. The helper checks that each paper, dataset and software reference is real and correctly cited. `/finish-phase` runs it when a phase added references. (#8)
+- Guide 01 and the web page explain the integrity rules and `/check-sources`, and remind participants that they are still responsible for every reference. (#8)
+
 ### Changed
 
+- Scaffold: the `researcher` helper checks every DOI before listing a source, and says whether it read the abstract or the full text. (#8)
+- Scaffold: the research specialist is now `claim-checker`. It checks that each claim is supported by the source it cites, is not overstated, and is not copied too closely. Guide 01, the web page, the outline and slides 8 and 11 now show six commands and the new helpers. (#8)
 - `README.md` is shorter and written for participants: what the workshop is about, what you learn, how to get started, and links to the material. Maintenance notes stay in `CLAUDE.md`.
 
 ## 2026-12-03

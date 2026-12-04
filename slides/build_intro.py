@@ -522,7 +522,7 @@ notes(s, "1.5 (3 min). Vibe coding, prompt engineering, context engineering: inc
 s = chrome("Coming up in block 3", "The workflow in a nutshell", 8)
 chev = [
     ("Folder + template", "Make a project folder and download WORKFLOW.md."),
-    ("Scaffold", "One prompt: Claude builds CLAUDE.md, plan and progress files, folders, five commands and helper agents."),
+    ("Scaffold", "One prompt: Claude builds CLAUDE.md, plan and progress files, folders, six commands and helper agents."),
     ("Plan", "/model opusplan, then plan mode: Claude interviews you and writes small phases with visible done checks."),
     ("Build, phase by phase", "Each phase starts from a fresh session and ends with a check."),
 ]
@@ -680,13 +680,14 @@ text(s, C1, 1.6, W1, 0.3, [("YOU TYPE  ·  skill", S(10, CYAN, bold=True))])
 text(s, C2, 1.6, W2, 0.3, [("HELPER  ·  subagent, fresh context", S(10, CYAN, bold=True))])
 text(s, C3, 1.6, W3, 0.3, [("REPORTS BACK", S(10, CYAN, bold=True))])
 agents = [("reviewer", "Opus", "Problems and suggestions for the phase"),
-          ("specialist", "Sonnet", "Data QC, script test or citation check"),
-          ("researcher", "Sonnet", "Summary with sources, saved in docs/research/"),
+          ("specialist", "Sonnet", "Data QC, script test or claim check"),
+          ("researcher", "Sonnet", "Summary with checked sources, saved in docs/research/"),
+          ("citation-checker", "Sonnet", "Are references real? DOI, version, retractions"),
           ("docs-writer", "Sonnet", "README, metadata or a methods paragraph")]
-skills = ["/review", "/finish-phase", "/research", "/write-docs"]
-RH, R0 = 0.66, 1.98
+skills = ["/review", "/finish-phase", "/research", "/check-sources", "/write-docs"]
+RH, R0, GAP = 0.56, 1.98, 0.16
 for i, ((a, m, out), sk) in enumerate(zip(agents, skills)):
-    y = R0 + i * (RH + 0.24)
+    y = R0 + i * (RH + GAP)
     cy = y + RH / 2
     pill(s, C1, y, W1, RH, sk, fill=AU_DARK, color=WHITE, size=13, bold=True, font=MONO, align="center")
     box(s, C2, y, W2, RH, fill=WHITE, line=AU_BLUE, lw=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.18)
@@ -698,16 +699,16 @@ for i, ((a, m, out), sk) in enumerate(zip(agents, skills)):
     arrow(s, C2 + W2 + 0.06, cy, C3 - 0.06, cy, color="9AA8B5", w=1.5)
 # /finish-phase also calls the reviewer
 y1 = R0 + RH / 2
-y2 = R0 + (RH + 0.24) + RH / 2
+y2 = R0 + (RH + GAP) + RH / 2
 arrow(s, C1 + W1 + 0.06, y2 - 0.12, C2 - 0.06, y1 + 0.2, color=GOLD, w=2)
-text(s, C1, R0 + 4 * (RH + 0.24) - 0.12, 7.5, 0.35,
-     [("Specialist by project type: data-qc (data), code-checker (coding), citation-checker (research)", S(10.5, GREY_DARK, italic=True))])
+text(s, C1, R0 + 5 * (RH + GAP) - 0.12, 7.5, 0.35,
+     [("Specialist by project type: data-qc (data), code-checker (coding), claim-checker (research)", S(10.5, GREY_DARK, italic=True))])
 box(s, 0.6, 5.9, 12.13, 0.85, fill=AU_BLUE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12)
 text(s, 0.9, 5.9, 11.6, 0.85, [[("Fresh context, summary back.  ", S(16, GOLD, bold=True)),
                                  ("The helper does the reading. Your main conversation only gets the result.", S(15, WHITE))]],
      anchor="middle")
 notes(s, "About 2 min. A skill is a command you type; its instructions live in .claude/skills/. A subagent is a helper with its own fresh context, defined in .claude/agents/ with its own model.\n"
-         "/finish-phase runs the reviewer (Opus) and the specialist for your project type. /research saves answers in docs/research/ because the chat is forgotten, files are not.\n"
+         "/finish-phase runs the reviewer (Opus) and the specialist for your project type. /research saves answers in docs/research/ because the chat is forgotten, files are not. /check-sources looks up every DOI, so made-up or retracted references are caught; the integrity rules in CLAUDE.md say the same for the main conversation.\n"
          "Open the files: they are plain text and you can change them.")
 
 # 12. More tools ------------------------------------------------------------------

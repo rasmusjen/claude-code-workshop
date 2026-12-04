@@ -119,7 +119,7 @@ A very short tour of the facilitator's own workflow. Not a deep dive: participan
 The four steps:
 
 1. **Folder + template**: make a project folder and download `WORKFLOW.md`.
-2. **Scaffold**: one prompt makes Claude build `CLAUDE.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, the project folders, five commands (`/continue`, `/finish-phase`, `/review`, `/research`, `/write-docs`) and four helper subagents (`reviewer`, `researcher`, `docs-writer`, plus a specialist for the project type).
+2. **Scaffold**: one prompt makes Claude build `CLAUDE.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, the project folders, six commands (`/continue`, `/finish-phase`, `/review`, `/research`, `/check-sources`, `/write-docs`), five helper subagents (`reviewer`, `researcher`, `citation-checker`, `docs-writer`, plus a specialist for the project type) and scientific integrity rules in `CLAUDE.md`.
 3. **Plan**: in plan mode, Claude interviews you and writes the plan as small phases, each with done checks you can see. Phase 0 saves it to `docs/PLAN.md`.
 4. **Build, one phase at a time**: `/clear` → `/continue` → "go ahead" → `/finish-phase` (reviewer and specialist check, Claude shows evidence, you look, Claude logs progress) → repeat. Before planning: `/model opusplan` (Opus plans, Sonnet builds) and `/effort high`.
 
@@ -135,7 +135,7 @@ Participants follow Steps 1 and 2 of [the short workflow guide](guides/01-short-
 2. Start `claude` and send one prompt: `Read WORKFLOW.md and scaffold this project. Type: <coding|research|data>. Project: <one line>.`
 3. Copy their own material (data, notes, PDFs) into the new folders.
 
-**Checkpoint**: typing `/` in Claude Code shows `/continue`, `/finish-phase`, `/review`, `/research` and `/write-docs`. If not, `/exit` and start `claude` again.
+**Checkpoint**: typing `/` in Claude Code shows `/continue`, `/finish-phase`, `/review`, `/research`, `/check-sources` and `/write-docs`. If not, `/exit` and start `claude` again.
 
 ## 5. Hands-on: your own project (65 min)
 
