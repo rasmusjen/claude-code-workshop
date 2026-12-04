@@ -241,13 +241,15 @@ curl -L -o WORKFLOW.md https://raw.githubusercontent.com/rasmusjen/claude-code-w
    │  ├─ finish-phase/        <span class="c">/finish-phase: check and close</span>
    │  ├─ review/              <span class="c">/review: independent review</span>
    │  ├─ research/            <span class="c">/research: look something up</span>
+   │  ├─ check-sources/       <span class="c">/check-sources: are references real?</span>
    │  └─ write-docs/          <span class="c">/write-docs: write documentation</span>
    └─ agents/                 <span class="c">helpers with their own fresh context</span>
       ├─ reviewer.md          <span class="c">checks a phase (Opus)</span>
       ├─ researcher.md        <span class="c">web and literature lookups (Sonnet)</span>
       ├─ docs-writer.md       <span class="c">README, metadata, methods (Sonnet)</span>
+      ├─ citation-checker.md  <span class="c">checks references (Sonnet)</span>
       └─ <span id="tree-spec">data-qc.md           </span><span class="c">specialist for your type (Sonnet)</span></pre>
-  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> type <code>/</code> in Claude Code. The list shows <code>/continue</code>, <code>/finish-phase</code>, <code>/review</code>, <code>/research</code> and <code>/write-docs</code>. Not there? Type <code>/exit</code>, then <code>claude</code> again.</span></div>
+  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> type <code>/</code> in Claude Code. The list shows <code>/continue</code>, <code>/finish-phase</code>, <code>/review</code>, <code>/research</code>, <code>/check-sources</code> and <code>/write-docs</code>. Not there? Type <code>/exit</code>, then <code>claude</code> again.</span></div>
 </section>
 
 <!-- STEP 3 -->
@@ -389,11 +391,22 @@ Phase 0: save the plan to docs/PLAN.md in the format described in CLAUDE.md, add
     <tbody>
       <tr><td><code>/review</code></td><td>reviewer (Opus)</td><td>You want a second opinion mid-phase. <code>/finish-phase</code> runs it on its own.</td></tr>
       <tr><td><code>/research &lt;question&gt;</code></td><td>researcher (Sonnet)</td><td>You need facts from the web or literature. Saved in <code>docs/research/</code>.</td></tr>
+      <tr><td><code>/check-sources [file]</code></td><td>citation-checker (Sonnet)</td><td>You want every paper, dataset and package in a file checked: real, working DOI or version, not retracted. <code>/finish-phase</code> runs it when a phase added references.</td></tr>
       <tr><td><code>/write-docs &lt;what&gt;</code></td><td>docs-writer (Sonnet)</td><td>You need a README, metadata or a methods paragraph.</td></tr>
-      <tr><td>(automatic)</td><td>specialist (Sonnet)</td><td><code>/finish-phase</code> runs it: <code>data-qc</code>, <code>code-checker</code> or <code>citation-checker</code>.</td></tr>
+      <tr><td>(automatic)</td><td>specialist (Sonnet)</td><td><code>/finish-phase</code> runs it: <code>data-qc</code>, <code>code-checker</code> or <code>claim-checker</code>.</td></tr>
     </tbody>
   </table></div>
   <p class="muted">Example: <code>/research Which gap-filling methods are used for Arctic CO2 flux data?</code></p>
+
+  <h3>Scientific integrity rules</h3>
+  <p><code>CLAUDE.md</code> has a <b>Scientific integrity</b> section that Claude reads in every session:</p>
+  <ul>
+    <li>Never invent a reference, DOI, number or result. If something cannot be checked, say so.</li>
+    <li>Cite papers and datasets with a DOI link (<code>https://doi.org/...</code>). Look up every DOI first: title, author and year must match, and retracted papers are not cited as support.</li>
+    <li>Cite software with its version and its own citation, for example <code>citation("mgcv")</code> in R.</li>
+    <li>Every number and figure comes from a script or file in the project. Failed checks are reported too.</li>
+  </ul>
+  <p class="muted">The rules lower the risk of errors, but do not remove it. You are still responsible for every reference: open the DOI links yourself before you submit.</p>
 </section>
 
 <!-- RESCUE -->
@@ -426,6 +439,7 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
     <div class="key"><b>/finish-phase</b><span class="muted">Check and close the current phase (with reviewer and specialist)</span></div>
     <div class="key"><b>/review</b><span class="muted">Independent review by the reviewer helper</span></div>
     <div class="key"><b>/research &lt;question&gt;</b><span class="muted">Look something up; saved in docs/research/</span></div>
+    <div class="key"><b>/check-sources [file]</b><span class="muted">Check that every reference is real and correctly cited</span></div>
     <div class="key"><b>/write-docs &lt;what&gt;</b><span class="muted">README, metadata or methods text</span></div>
     <div class="key"><b>/model opusplan · Alt+P</b><span class="muted">Opus plans, Sonnet builds · switch model</span></div>
     <div class="key"><b>/effort high · medium</b><span class="muted">Think longer (planning) · normal (building)</span></div>
@@ -483,7 +497,7 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
   var TYPES = {
     data: { p: 'document and QC my 2024 soil temperature logger files.', f: 'data/raw/  data/processed/  metadata/', s: 'data-qc.md           ' },
     coding: { p: 'clean and plot half-hourly CO2 flux data for a field report.', f: 'data/raw/  scripts/  output/', s: 'code-checker.md      ' },
-    research: { p: 'write a structured literature summary on Arctic shrub expansion.', f: 'literature/  notes/  drafts/', s: 'citation-checker.md  ' }
+    research: { p: 'write a structured literature summary on Arctic shrub expansion.', f: 'literature/  notes/  drafts/', s: 'claim-checker.md     ' }
   };
   var typeTabs = document.querySelectorAll('[data-type]');
   typeTabs.forEach(function (t) {

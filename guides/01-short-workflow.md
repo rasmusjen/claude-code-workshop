@@ -102,11 +102,13 @@ soiltemp-2024/
    │  ├─ finish-phase/           /finish-phase  check and close a phase
    │  ├─ review/                 /review        independent review
    │  ├─ research/               /research      look something up
+   │  ├─ check-sources/          /check-sources check that references are real
    │  └─ write-docs/             /write-docs    write documentation
    └─ agents/                    helpers with their own fresh context
       ├─ reviewer.md             checks a phase (Opus)
       ├─ researcher.md           web and literature lookups (Sonnet)
       ├─ docs-writer.md          README, metadata, methods text (Sonnet)
+      ├─ citation-checker.md     checks papers, data and software references (Sonnet)
       └─ data-qc.md              specialist for your project type (Sonnet)
 ```
 
@@ -119,10 +121,10 @@ soiltemp-2024/
 | Type | Specialist helper |
 |---|---|
 | `coding` | `code-checker`: runs your scripts and checks the output |
-| `research` | `citation-checker`: checks that every citation and claim has a real source |
+| `research` | `claim-checker`: checks that every claim is backed by the source it cites |
 | `data` | `data-qc`: checks row counts, gaps, value ranges, units and metadata |
 
-> ✅ **Checkpoint:** type `/` in Claude Code. The list should show `/continue`, `/finish-phase`, `/review`, `/research` and `/write-docs`.
+> ✅ **Checkpoint:** type `/` in Claude Code. The list should show `/continue`, `/finish-phase`, `/review`, `/research`, `/check-sources` and `/write-docs`.
 > Not there? Type `/exit`, then start `claude` again.
 
 ---
@@ -292,10 +294,22 @@ Your project comes with ready-made helpers in `.claude/`:
 |---|---|---|---|
 | `/review` | `reviewer` (Opus) | You want a second opinion in the middle of a phase. `/finish-phase` runs it on its own. | `/review check the unit conversions` |
 | `/research <question>` | `researcher` (Sonnet) | You need facts from the web or the literature. The answer is saved in `docs/research/`. | `/research Which gap-filling methods are used for Arctic CO2 flux data?` |
+| `/check-sources [file]` | `citation-checker` (Sonnet) | You want to know that every paper, dataset and package in a file is real, has a working DOI or a version, and is not retracted. `/finish-phase` runs it when a phase added references. | `/check-sources drafts/intro.md` |
 | `/write-docs <what>` | `docs-writer` (Sonnet) | You need a README, metadata or a methods paragraph written from your files | `/write-docs variable descriptions for metadata/` |
 | (automatic) | your specialist (Sonnet) | `/finish-phase` runs it next to the reviewer | – |
 
 Open any of these files to see exactly what the helper is told to do. They are plain text, and you can change them.
+
+### Scientific integrity rules
+
+`CLAUDE.md` has a section called **Scientific integrity**. Claude reads it in every session. In short:
+
+- Claude must never invent a reference, DOI, number or result. If it cannot check something, it says so.
+- Papers and datasets are cited with a DOI link (`https://doi.org/...`). Claude looks up every DOI before using it, checks that title, author and year match, and does not cite retracted papers as support.
+- Software is cited with its version and its own citation, for example `citation("mgcv")` in R.
+- Every number and figure must come from a script or file in the project, and failed checks are reported too.
+
+These rules lower the risk of errors. They do not remove it. You are still responsible for every reference and claim in your work, so open the DOI links yourself before you submit anything.
 
 ---
 
@@ -329,6 +343,7 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
 | `/finish-phase` | Check and close the current phase (with the reviewer and the specialist) |
 | `/review` | Independent review by the reviewer helper |
 | `/research <question>` | Look something up; the answer is saved in `docs/research/` |
+| `/check-sources [file]` | Check that every reference in a file is real and correctly cited |
 | `/write-docs <what>` | Write a README, metadata or methods text |
 | `/model opusplan` | Opus plans, Sonnet builds. **Alt+P** (Option+P on macOS) switches model. |
 | `/effort high` / `/effort medium` | Think longer (planning) / normal (building) |
