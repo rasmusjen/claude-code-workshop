@@ -213,7 +213,7 @@ blocks = [
     (10, "Terminal", "Follow along", CYAN, WHITE),
     (10, "Workflow", "Talk + demo", TURQ, WHITE),
     (15, "Scaffold", "Follow along", GREEN, WHITE),
-    (65, "Hands-on: your own project", "Individual work, facilitators circulate", GOLD, INK),
+    (65, "Hands-on: your own project", "Individual work, help on request", GOLD, INK),
     (10, "Wrap-up", "Show and tell", ORANGE, WHITE),
 ]
 scale = 12.13 / 120
@@ -598,24 +598,25 @@ box(s, 0.6, 4.8, 0.07, 0.75, fill=GOLD)
 text(s, 0.85, 4.8, 5.45, 0.75, [[("Helpers pick their own model: ", S(12, AU_BLUE, bold=True)),
                                   ("reviewer on Opus, the others on Sonnet.", S(12, GREY_DARK))]], anchor="middle")
 
-rows9 = [("Plan and interview", "Opus", "high"), ("Build a phase", "Sonnet", "medium"),
-         ("Hard bug, tricky statistics", "Opus", "ultrathink"), ("Manuscript or methods text", "Opus", "medium"),
-         ("Review", "Opus", "high"), ("Literature lookup", "Sonnet", "medium"),
-         ("Rename, reformat, summarise", "Haiku", "low")]
+rules9 = [("/model opusplan", "Use it once. Opus plans, Sonnet builds."),
+          ("ultrathink", "Stuck on something hard? Write it in your message: Claude thinks much longer, for that message only."),
+          ("/model sonnet", "Hit your Opus limit? Switch and keep working.")]
 TX0 = 6.95
-text(s, TX0, 1.7, 3.0, 0.3, [("TASK", S(10, CYAN, bold=True))])
-text(s, TX0 + 3.3, 1.7, 1.2, 0.3, [("MODEL", S(10, CYAN, bold=True))])
-text(s, TX0 + 4.55, 1.7, 1.3, 0.3, [("EFFORT", S(10, CYAN, bold=True))])
-for i, (t_, m, e) in enumerate(rows9):
-    y = 2.05 + i * 0.5
-    box(s, TX0, y + 0.49, 5.78, 0.01, fill=LINE)
-    text(s, TX0, y, 3.25, 0.5, [(t_, S(12.5, INK))], anchor="middle")
-    pill(s, TX0 + 3.3, y + 0.1, 1.05, 0.32, m, fill=MODEL_COL[m], color=WHITE, size=10.5, bold=True, align="center")
-    text(s, TX0 + 4.55, y, 1.3, 0.5, [(e, S(11.5, AU_BLUE, font=MONO, bold=True))], anchor="middle")
+text(s, TX0, 1.7, 5.78, 0.3, [("THREE RULES ARE ENOUGH", S(10, CYAN, bold=True))])
+for i, (c, d) in enumerate(rules9):
+    y = 2.05 + i * 1.2
+    box(s, TX0, y + 0.1, 0.62, 0.62, fill=GOLD, shape=MSO_SHAPE.OVAL)
+    text(s, TX0, y + 0.1, 0.62, 0.62, [(str(i + 1), S(18, AU_DARK, bold=True))], anchor="middle", align="center")
+    text(s, TX0 + 0.85, y, 4.93, 1.05, [
+        {"runs": [(c, S(16, AU_BLUE, bold=True, font=MONO))], "after": 3},
+        {"runs": [(d, S(12, GREY_DARK))]},
+    ])
+    if i < 2:
+        box(s, TX0 + 0.85, y + 1.1, 4.93, 0.01, fill=LINE)
 
-chips9 = [("/model", "pick model + effort"), ("Alt+P", "Option+P on a Mac"), ("/effort high", "or low, medium, xhigh"),
-          ("ultrathink", "in one message"), ("/model sonnet", "hit the Opus limit?")]
-cw9 = (12.13 - 4 * 0.15) / 5
+chips9 = [("/model", "pick a model"), ("/effort high", "or /effort medium"),
+          ("ultrathink", "in one message"), ("/usage", "how much limit is left")]
+cw9 = (12.13 - 3 * 0.15) / 4
 for i, (c, d) in enumerate(chips9):
     x = 0.6 + i * (cw9 + 0.15)
     box(s, x, 5.95, cw9, 0.8, fill=LIGHT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12)
@@ -623,7 +624,7 @@ for i, (c, d) in enumerate(chips9):
                                  {"runs": [(d, S(10, GREY_DARK))], "align": "center"}], anchor="middle")
 notes(s, "Toolbox talk, 5 min at the first check-in (after planning, before building). About 1.5 min for this slide.\n"
          "opusplan: Opus while in plan mode, Sonnet while building. Effort: high for planning, medium for building.\n"
-         "Hard problem: write 'ultrathink' in the message. Opus limit hit: /model sonnet. Don't use /fast (costs extra credits).")
+         "Hard problem: write 'ultrathink' in the message. Opus limit hit: /model sonnet. The helpers pick their own model. Don't use /fast (costs extra credits).")
 
 # 10. Modes --------------------------------------------------------------------
 s = chrome("Toolbox  ·  Modes", "Shift+Tab switches the mode", 10, tag=TAG)
@@ -654,7 +655,7 @@ for (x1, y1, x2, y2, last) in [(xr_end, 3.52, xr_end, 3.85, False), (xr_end, 3.8
         c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
         c.line.color.rgb = rgb(GREY_DARK)
         c.line.width = Pt(1.75)
-text(s, 3.67, 3.9, 6.0, 0.35, [("Shift+Tab  ·  Windows: Alt+M if Shift+Tab does nothing", S(10.5, GREY_DARK))], align="center")
+text(s, 3.67, 3.9, 6.0, 0.35, [("Shift+Tab moves to the next mode. The status line shows the current one.", S(10.5, GREY_DARK))], align="center")
 
 uses = [("Building phases", "auto", "The normal mode. Watch what Claude does, and press Esc if it heads the wrong way. Auto is no guarantee.", AU_BLUE),
         ("Planning", "plan", "Claude reads your files and interviews you, but cannot change anything until you approve the plan.", GOLD),
@@ -669,7 +670,7 @@ for i, (t_, m, d, col) in enumerate(uses):
         {"runs": [("use ", S(12, GREY_DARK)), (m, S(12, AU_BLUE, bold=True, font=MONO))], "after": 6},
         {"runs": [(d, S(12, GREY_DARK))]},
     ])
-notes(s, "About 1 min. Team/Enterprise sessions start in auto mode: routine steps run without asking, a classifier blocks risky actions.\n"
+notes(s, "About 1 min. Sessions start in auto mode: routine steps run without asking, a classifier blocks risky actions.\n"
          "Shift+Tab cycles auto, manual, accept edits, plan. Plan mode for planning; auto for building. Esc stops Claude at any time.")
 
 # 11. Helpers: skills and subagents ---------------------------------------------

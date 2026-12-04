@@ -30,7 +30,7 @@ flowchart LR
 
 ## Step 1: Make a folder and get WORKFLOW.md
 
-Open a terminal (Windows: **PowerShell**; macOS: **Terminal**). Type each line and press Enter.
+Open a terminal (Windows: **PowerShell**; macOS and Linux: **Terminal**). A new terminal starts in your home folder, which is a good place for the project. Type each line and press Enter.
 
 **Windows (PowerShell)**
 
@@ -58,8 +58,6 @@ On Windows, type `curl.exe` (not `curl`), so the real download tool runs.
 
 > ✅ **Checkpoint:** type `ls` and press Enter. You should see `WORKFLOW.md`.
 
-Have data or notes already? Copy them into the folder now, or after Step 2 into `data/raw/` or `literature/`.
-
 ---
 
 ## Step 2: Scaffold the project with one prompt
@@ -70,7 +68,9 @@ Start Claude Code:
 claude
 ```
 
-Send **one** of these prompts. Change the last part to your own project.
+Claude Code asks **"Do you trust the files in this folder?"**. It is your own new folder, so choose **Yes**.
+
+Send **one** of these prompts. Change the last part to your own project. No project of your own? Use one of the [starter tasks](#starter-tasks-no-project-of-your-own).
 
 ```text
 Read WORKFLOW.md and scaffold this project. Type: data. Project: document and QC my 2024 soil temperature logger files.
@@ -84,7 +84,7 @@ Read WORKFLOW.md and scaffold this project. Type: coding. Project: clean and plo
 Read WORKFLOW.md and scaffold this project. Type: research. Project: write a structured literature summary on Arctic shrub expansion.
 ```
 
-Claude Code starts in **auto mode**: it creates the project files without asking you each time. The helper files go in the protected `.claude/` folder, so Claude asks before it writes those. Choose **Yes** (or the option that allows it for the whole session).
+Claude Code starts in **auto mode**: it creates the project files without asking you each time. The helper files go in the protected `.claude/` folder, so Claude may ask before it writes those. If it asks, choose **Yes** (or the option that allows it for the whole session).
 
 You should now have this (example for type `data`):
 
@@ -127,6 +127,14 @@ soiltemp-2024/
 > ✅ **Checkpoint:** type `/` in Claude Code. The list should show `/continue`, `/finish-phase`, `/review`, `/research`, `/check-sources` and `/write-docs`.
 > Not there? Type `/exit`, then start `claude` again.
 
+**Add your own material.** Have data, notes or PDFs already? Copy them into the new folders: data into `data/raw/`, papers into `literature/`. To open the project folder in your file manager (File Explorer or Finder), ask Claude:
+
+```text
+Open this folder in my file manager.
+```
+
+Then copy your files in as you normally would.
+
 ---
 
 ## Step 3: Plan, and let Claude interview you
@@ -149,7 +157,7 @@ flowchart LR
    /effort high
    ```
 
-   `opusplan` uses Opus, the strongest model, while you plan, and Sonnet, which is faster, while Claude builds. `high` effort makes Claude think longer before it answers. [Work faster](#work-faster-models-effort-modes-and-helpers) explains why.
+   `opusplan` uses Opus, the strongest model, while you plan, and Sonnet, which is faster, while Claude builds. `high` effort makes Claude think longer before it answers. [Work faster](#work-faster-models-effort-modes-and-helpers) explains more.
 
 2. Press **Shift+Tab** until the status line at the bottom says **plan mode**. In plan mode Claude can read and ask, but it cannot change files.
 3. Send the planning prompt. Replace the text in `[...]`:
@@ -219,7 +227,15 @@ flowchart TD
 
 Watch the first minute of each phase. If Claude heads the wrong way, press **Esc** at once and say what you want instead.
 
-> ✅ **Checkpoint:** after your first `/finish-phase`, P1 is ticked in `docs/PLAN.md` and `docs/PROGRESS.md` has one entry.
+> ✅ **Checkpoint:** after your first `/finish-phase`, P1 is ticked in `docs/PLAN.md` and `docs/PROGRESS.md` has a new entry for P1.
+
+**Stopping in the middle of a phase?** Don't run `/finish-phase`. Send this instead, so the next session knows where to pick up:
+
+```text
+We stop here for today. Add a short entry to docs/PROGRESS.md: what is done in this phase, what is left, and any open issues. Do not tick the phase.
+```
+
+Next time: open a terminal, `cd` into the project folder, start `claude`, and type `/continue`.
 
 ---
 
@@ -229,42 +245,28 @@ The workflow runs without changing anything here. These settings make it faster 
 
 ### Choose the model and effort
 
-A **model** is the AI that does the work. Bigger models think better, but they are slower and use more of your usage limit. **Effort** sets how long Claude thinks before it answers: `low`, `medium`, `high`, `xhigh` or `max`.
-
-| Task | Model | Effort |
-|---|---|---|
-| Plan and interview (plan mode) | Opus, through `opusplan` | `high` |
-| Build a phase: scripts, cleaning, plots | Sonnet, through `opusplan` | `medium` |
-| Hard bug, tricky statistics, choosing a gap-filling method | Opus | write `ultrathink` in your message |
-| Manuscript or methods text | Opus (`/model opus`) | `medium` |
-| Review (`/review`, `/finish-phase`) | Opus (the reviewer helper does this for you) | `high` |
-| Web or literature lookup (`/research`) | Sonnet (the researcher helper does this for you) | `medium` |
-| Simple, mechanical work: rename files, reformat a table, summarise a log | Haiku (`/model haiku`) | `low` |
+A **model** is the AI that does the work. Bigger models think better, but they are slower and use more of your usage limit. **Effort** sets how long Claude thinks before it answers.
 
 **Three rules are enough for the workshop:**
 
-1. Use `/model opusplan` once. It plans with Opus and builds with Sonnet.
-2. Stuck on something hard? Write `ultrathink` anywhere in your message. Claude thinks much longer, for that one message only.
+1. Use `/model opusplan` once. It uses Opus, the strongest model, in plan mode, and Sonnet, which is faster, while Claude builds. Set `/effort high` for planning (Step 3) and `/effort medium` for building (Step 4).
+2. Stuck on something hard, such as a tricky bug or a statistics choice? Write `ultrathink` anywhere in your message. Claude thinks much longer, for that one message only.
 3. Claude says you hit your Opus limit? Type `/model sonnet` and keep working.
 
-### Switch model and effort
+The helpers choose their own model: the reviewer uses Opus, the others use Sonnet.
 
-| Type or press | What it does |
+| Type | What it does |
 |---|---|
-| `/model` | Opens the model list. **Up/Down** picks a model, **Left/Right** sets the effort, **Enter** switches and keeps it as your default, **s** switches for this session only. |
-| `/model opusplan` | Switches straight to a model. Also: `/model opus`, `/model sonnet`, `/model haiku` |
-| **Alt+P** (Windows, Linux) or **Option+P** (macOS) | Opens the model switcher. On macOS this works only if your terminal treats Option as Meta; otherwise use `/model`. |
-| `/effort` | Opens a slider for the effort level |
-| `/effort high` | Sets the effort straight away. Also: `low`, `medium`, `xhigh`, `max` |
+| `/model` | Opens the model list. Pick a model with the arrow keys and **Enter**. |
+| `/effort` | Opens a slider for the effort level. `/effort high` or `/effort medium` sets it straight away. |
 | `ultrathink` in a message | Extra-deep thinking for that one message |
-| `/status` | Shows the model you are using |
 | `/usage` | Shows how much of your usage limit you have used |
 
 Do not use `/fast` in the workshop. It costs extra usage credits.
 
 ### Modes: Shift+Tab
 
-The **mode** decides how much Claude may do without asking. Press **Shift+Tab** to move to the next mode. The status line at the bottom shows the current one. On Windows, if Shift+Tab does nothing, press **Alt+M**.
+The **mode** decides how much Claude may do without asking. Press **Shift+Tab** to move to the next mode. The status line at the bottom shows the current one.
 
 ```mermaid
 flowchart LR
@@ -313,12 +315,50 @@ These rules lower the risk of errors. They do not remove it. You are still respo
 
 ---
 
+## Starter tasks: no project of your own?
+
+Pick one of these. None of them needs data of your own: in the coding and data tasks, the first phase makes a small synthetic (made-up) dataset, and `_synthetic` in the file name shows that it is not real data.
+
+Use the scaffold prompt in Step 2. In Step 3, use the first line below in place of the `I want to [...]` line of the planning prompt.
+
+**Coding: clean and plot CO2 flux data**
+
+```text
+Read WORKFLOW.md and scaffold this project. Type: coding. Project: clean and plot half-hourly CO2 flux data for a field report.
+```
+
+```text
+I want to clean and plot half-hourly CO2 flux data for a field report. I have no data yet: the first phase makes a synthetic file, data/raw/flux_2024_synthetic.csv, for June-August 2024, with short gaps and a 6-day sensor outage.
+```
+
+**Data: document and QC soil temperature loggers**
+
+```text
+Read WORKFLOW.md and scaffold this project. Type: data. Project: document and QC my 2024 soil temperature logger files.
+```
+
+```text
+I want to document and QC soil temperature logger files from 2024. I have no files yet: the first phase makes hourly synthetic files for three loggers, data/raw/logger1_synthetic.csv to logger3_synthetic.csv, one with a clock offset and one with a two-week gap.
+```
+
+**Research: literature summary on Arctic shrub expansion**
+
+```text
+Read WORKFLOW.md and scaffold this project. Type: research. Project: write a structured literature summary on Arctic shrub expansion.
+```
+
+```text
+I want a structured literature summary on Arctic shrub expansion: 10-15 peer-reviewed papers, one row each with region, method and main finding, as a basis for a short introduction.
+```
+
+---
+
 ## If something goes wrong
 
 | Problem | Do this |
 |---|---|
 | Claude is doing the wrong thing | Press **Esc**. Then type a short correction, for example: `Stop. The plan says P2 only makes the plot. Do not change the QC step.` |
-| You want to undo Claude's last edits | Press **Esc** twice (or type `/rewind`) and pick the point to go back to. |
+| You want to undo Claude's last edits | Type `/rewind` (or press **Esc** twice when the input line is empty) and pick the point to go back to. |
 | The plan no longer fits | Switch to plan mode (**Shift+Tab**) and send the prompt below. |
 | Claude forgot the plan | You are in an old conversation. Type `/clear`, then `/continue`. |
 | Claude makes the same mistake twice | Ask: `Add a rule to CLAUDE.md so you don't do this again.` |
@@ -337,7 +377,7 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
 |---|---|
 | **Shift+Tab** | Switch mode: auto → manual → accept edits → plan |
 | **Esc** | Stop Claude now |
-| **Esc Esc** or `/rewind` | Undo: go back to an earlier point |
+| `/rewind` or **Esc Esc** | Undo: go back to an earlier point |
 | `/clear` | Fresh, empty conversation (files stay) |
 | `/continue` | Start the next phase |
 | `/finish-phase` | Check and close the current phase (with the reviewer and the specialist) |
@@ -345,7 +385,7 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
 | `/research <question>` | Look something up; the answer is saved in `docs/research/` |
 | `/check-sources [file]` | Check that every reference in a file is real and correctly cited |
 | `/write-docs <what>` | Write a README, metadata or methods text |
-| `/model opusplan` | Opus plans, Sonnet builds. **Alt+P** (Option+P on macOS) switches model. |
+| `/model opusplan` | Opus plans, Sonnet builds |
 | `/effort high` / `/effort medium` | Think longer (planning) / normal (building) |
 | `ultrathink` | Write it in a message for extra-deep thinking |
 | `/compact` | Shrink a long conversation in the middle of a phase |

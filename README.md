@@ -22,7 +22,7 @@ You don't need any experience with the terminal or with Claude Code. You follow 
 1. **Before the workshop:** [install Claude Code and log in](guides/00-install-and-terminal.md). This takes about 15 minutes.
 2. **In the workshop:** follow [the short workflow guide](guides/01-short-workflow.md), or its [web version](https://claude.ai/artifact/JfwDG1FbJW5abwB4Gv79TY).
 
-Bring a project idea, and maybe some material for it, such as a dataset, a script or a draft. Don't bring sensitive data.
+Bring a project idea, and maybe some material for it, such as a dataset, a script or a draft. Don't bring sensitive data. No idea? The guide has [starter tasks](guides/01-short-workflow.md#starter-tasks-no-project-of-your-own) that need no data of your own.
 
 ## Contents
 
@@ -32,5 +32,5 @@ Bring a project idea, and maybe some material for it, such as a dataset, a scrip
 | [Short workflow guide](guides/01-short-workflow.md) | The main guide: set up, plan and build your project |
 | [Git supplement](guides/02-git-supplement.md) | Optional: keep a history of your project with git |
 | [Slides](slides/01-introduction.pptx) | The presentation used in the workshop |
-| [Workshop outline](workshop-outline.md) | Schedule and notes for facilitators |
+| [Workshop outline](workshop-outline.md) | Schedule and presenter notes |
 | [Changelog](CHANGELOG.md) | What has changed in the material |
