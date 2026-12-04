@@ -2,6 +2,12 @@
 
 All notable changes to the workshop material. Newest first. Each change is listed under the date it was made, grouped as Added, Changed, Fixed or Removed. Numbers like (#5) are pull requests.
 
+## 2026-12-04
+
+### Changed
+
+- `README.md` is shorter and written for participants: what the workshop is about, what you learn, how to get started, and links to the material. Maintenance notes stay in `CLAUDE.md`.
+
 ## 2026-12-03
 
 ### Added
