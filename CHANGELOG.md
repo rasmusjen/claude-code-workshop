@@ -6,10 +6,10 @@ All notable changes to the workshop material. Newest first. Each change is liste
 
 ### Added
 
-- Guide 01 and the web page: three starter tasks (coding, data, research) for participants without a project. They need no data of your own: the first phase makes a small synthetic dataset.
-- Guide 01 and the web page: what to do when you stop in the middle of a phase, how to open the project folder to add your own material, and the "trust this folder" question in Step 2.
-- Git supplement: set your git name and email once, so the first commit does not fail.
-- `CLAUDE.md`: a "Keep these in sync" list, and how to rebuild the slides.
+- Guide 01 and the web page: three starter tasks (coding, data, research) for participants without a project. They need no data of your own: the first phase makes a small synthetic dataset. (#9)
+- Guide 01 and the web page: what to do when you stop in the middle of a phase, how to open the project folder to add your own material, and the "trust this folder" question in Step 2. (#9)
+- Git supplement: set your git name and email once, so the first commit does not fail. (#9)
+- `CLAUDE.md`: a "Keep these in sync" list, and how to rebuild the slides. (#9)
 
 - Scaffold: a "Scientific integrity" section in the project's `CLAUDE.md`. Claude must never invent a reference, DOI or result. It must cite papers and datasets with a DOI link that it has checked in Crossref or DataCite, must not cite retracted papers as support, must cite software with its version and own citation, and must make every number come from a script or file in the project. (#8)
 - Scaffold: a `/check-sources [file]` command and a `citation-checker` helper for every project type. The helper checks that each paper, dataset and software reference is real and correctly cited. `/finish-phase` runs it when a phase added references. (#8)
@@ -20,16 +20,16 @@ All notable changes to the workshop material. Newest first. Each change is liste
 - Scaffold: the `researcher` helper checks every DOI before listing a source, and says whether it read the abstract or the full text. (#8)
 - Scaffold: the research specialist is now `claim-checker`. It checks that each claim is supported by the source it cites, is not overstated, and is not copied too closely. Guide 01, the web page, the outline and slides 8 and 11 now show six commands and the new helpers. (#8)
 - `README.md` is shorter and written for participants: what the workshop is about, what you learn, how to get started, and links to the material. Maintenance notes stay in `CLAUDE.md`. (#7)
-- Release candidate: the outline is no longer a draft. Open TBDs, open questions and the "materials to prepare" status list are removed, and the outline lists the material per block instead. Guides and outline now assume Aarhus University Claude accounts (Team or Enterprise), and no longer mention facilitators or helpers.
-- Guide 01, the web page and slide 9: the "Work faster" section is cut down to three rules and four commands. The per-task model table and the model-picker shortcuts are gone.
-- Guide 00 and the outline: for a coding or data project, have R or Python installed if your project uses them.
+- Release candidate: the outline is no longer a draft. Open TBDs, open questions and the "materials to prepare" status list are removed, and the outline lists the material per block instead. Guides and outline now assume Aarhus University Claude accounts (Team or Enterprise), and no longer mention facilitators or helpers. (#9)
+- Guide 01, the web page and slide 9: the "Work faster" section is cut down to three rules and four commands. The per-task model table and the model-picker shortcuts are gone. (#9)
+- Guide 00 and the outline: for a coding or data project, have R or Python installed if your project uses them. (#9)
 
 ### Fixed
 
-- The published web page was out of date (no `/check-sources`, no integrity rules, old research specialist). It is republished from `site/short-workflow.html`.
-- Auto mode is the start mode on every plan, not only Team/Enterprise (outline, slide 10 notes). Writes to `.claude/` may go through the safety check instead of a question, so guide 01 now says Claude "may ask".
-- Removed the Alt+M shortcut for switching modes on Windows. It is not in the Claude Code documentation.
-- Guide 01: after the first `/finish-phase`, `docs/PROGRESS.md` has a new P1 entry (not "one entry": Phase 0 already wrote one). `Esc Esc` opens rewind only when the input line is empty.
+- The published web page was out of date (no `/check-sources`, no integrity rules, old research specialist). It is republished from `site/short-workflow.html`. (#9)
+- Auto mode is the start mode on every plan, not only Team/Enterprise (outline, slide 10 notes). Writes to `.claude/` may go through the safety check instead of a question, so guide 01 now says Claude "may ask". (#9)
+- Removed the Alt+M shortcut for switching modes on Windows. It is not in the Claude Code documentation. (#9)
+- Guide 01: after the first `/finish-phase`, `docs/PROGRESS.md` has a new P1 entry (not "one entry": Phase 0 already wrote one). `Esc Esc` opens rewind only when the input line is empty. (#9)
 
 ## 2026-12-03
 
