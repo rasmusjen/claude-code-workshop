@@ -2,7 +2,7 @@
 
 > **Optional.** The workflow in [the short workflow guide](01-short-workflow.md) works without git. Add git when the basic loop feels natural.
 
-**Why bother?** `/rewind` only undoes edits from the current Claude session. Git keeps a saved snapshot (a *commit*) after every phase, so you can always see what changed and go back to any phase.
+**Why bother?** `/rewind` only undoes Claude's own edits in the current conversation. Git keeps a saved snapshot (a *commit*) after every phase, so you can always see what changed and go back to any phase.
 
 ```mermaid
 flowchart LR
@@ -19,6 +19,15 @@ git --version
 ```
 
 You should see something like `git version 2.47.0`. If you see an error instead, install git from [git-scm.com](https://git-scm.com/downloads) and open a new terminal.
+
+**First time you use git on this computer?** Tell git your name and email. Git writes them into every snapshot. Use your own name and email, keep the quotes, and run each line once:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.org"
+```
+
+Nothing is printed. Without this, the first commit in Step 2 fails with `Please tell me who you are`.
 
 ## Step 2: Turn the project folder into a git repository
 

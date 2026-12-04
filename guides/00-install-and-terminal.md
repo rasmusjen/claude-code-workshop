@@ -19,8 +19,9 @@ Each step gives commands for **Windows** and for **macOS / Linux**. Use the one 
 
 - Windows 10 (version 1809 or newer) or Windows 11, macOS 13 or newer, or a recent Linux (for example Ubuntu 20.04 or newer)
 - 4 GB of memory (RAM) or more, and an internet connection
-- A Claude account that includes Claude Code. The free Claude plan does not include it.
+- Your Aarhus University Claude account (a Team or Enterprise seat). The free Claude plan does not include Claude Code.
 - No administrator rights and no git needed
+- For a coding or data project: R or Python, if your project uses them
 
 ### A1. Open a terminal
 
@@ -81,13 +82,11 @@ claude
 
 The first time, Claude Code asks a few setup questions. Press **Enter** to accept the suggested answer for anything you are unsure about (such as the colour theme). Then it asks how to log in:
 
-1. Choose to log in with your **Claude account** (subscription). Claude Pro, Max, Team and Enterprise accounts all work.
+1. Choose to log in with your **Claude account** (subscription), and use your Aarhus University account.
 2. Your web browser opens. Log in and approve access.
 3. Go back to the terminal. When it says **Login successful**, press **Enter**.
 
 The browser did not open? Press **c** in the terminal to copy the login address, then paste it into your browser. If the browser shows a code, copy it and paste it into the terminal where it says `Paste code here if prompted`.
-
-> **TBD (facilitators):** which account participants use (licence, cost, access route) will be added here.
 
 Claude Code may then ask **"Do you trust the files in this folder?"**. You are in your home folder now, which is fine for this test. Choose **Yes**.
 
@@ -235,7 +234,7 @@ Try it: type `/exit` and press **Enter**. Then type `ls`.
 | The install fails with `403`, `unexpected token '<'` or certificate errors | The university network or a proxy may be blocking the download. Try another network (for example eduroam or home), or ask IT. |
 | The browser does not open when you log in | Press **c** in the terminal to copy the login address and paste it into your browser. |
 | `Not logged in` or `Login expired` | Type `/login` inside Claude Code and log in again. |
-| Something else is wrong | Run `claude doctor` in the terminal. It checks your installation and lists problems. Show the output to a facilitator. |
+| Something else is wrong | Run `claude doctor` in the terminal. It checks your installation and lists problems. Show the output when you ask for help. |
 | You typed a command and nothing seems to happen | The command may still be running. Wait a few seconds. To cancel a terminal command, press **Ctrl+C**. |
 | You are in the wrong folder | Type `/exit` to leave Claude Code, `cd` to the right folder, and start `claude` again. |
 | The text is too small | Windows/Linux: **Ctrl** and **+**. macOS: **Cmd** and **+**. |

@@ -194,7 +194,7 @@ footer ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column
 <!-- STEP 1 -->
 <section class="step setup" aria-labelledby="s1">
   <div class="step-head"><span class="num">1</span><h2 id="s1">Make a folder and get WORKFLOW.md</h2></div>
-  <p>Open a terminal: <b>PowerShell</b> on Windows, <b>Terminal</b> on macOS. Type each line and press <kbd>Enter</kbd>.</p>
+  <p>Open a terminal: <b>PowerShell</b> on Windows, <b>Terminal</b> on macOS and Linux. It starts in your home folder, a good place for the project. Type each line and press <kbd>Enter</kbd>.</p>
   <div class="tabs" role="tablist" aria-label="Operating system">
     <button class="tab" role="tab" id="os-win" aria-selected="true" aria-controls="p-win" data-os="win">Windows</button>
     <button class="tab" role="tab" id="os-mac" aria-selected="false" aria-controls="p-mac" data-os="mac">macOS / Linux</button>
@@ -219,15 +219,16 @@ curl -L -o WORKFLOW.md https://raw.githubusercontent.com/rasmusjen/claude-code-w
 <!-- STEP 2 -->
 <section class="step setup" aria-labelledby="s2">
   <div class="step-head"><span class="num">2</span><h2 id="s2">Scaffold the project with one prompt</h2></div>
-  <p>Start Claude Code, then send one prompt. Pick your project type and change the last part to your own project.</p>
+  <p>Start Claude Code. It asks <b>"Do you trust the files in this folder?"</b>: it is your own new folder, so choose <b>Yes</b>.</p>
   <div class="cmd"><pre>claude</pre><button class="copy" type="button">Copy</button></div>
+  <p>Then send one prompt. Pick your project type and change the last part to your own project. No project of your own? Use a <a href="#st">starter task</a>.</p>
   <div class="tabs" role="tablist" aria-label="Project type">
     <button class="tab" role="tab" aria-selected="true" data-type="data">Data</button>
     <button class="tab" role="tab" aria-selected="false" data-type="coding">Coding</button>
     <button class="tab" role="tab" aria-selected="false" data-type="research">Research</button>
   </div>
   <div class="cmd wrap-text"><pre id="scaffold-prompt">Read WORKFLOW.md and scaffold this project. Type: data. Project: document and QC my 2024 soil temperature logger files.</pre><button class="copy" type="button">Copy</button></div>
-  <p>Claude Code starts in <b>auto mode</b>: it creates the project files without asking each time. The helper files go in the protected <code>.claude/</code> folder, so it asks before writing those. Choose <b>Yes</b>.</p>
+  <p>Claude Code starts in <b>auto mode</b>: it creates the project files without asking each time. The helper files go in the protected <code>.claude/</code> folder, so it may ask before writing those. If it asks, choose <b>Yes</b>.</p>
 <pre class="tree" id="tree">soiltemp-2024/
 ├─ WORKFLOW.md
 ├─ CLAUDE.md                  <span class="c">rules Claude reads every session</span>
@@ -250,6 +251,8 @@ curl -L -o WORKFLOW.md https://raw.githubusercontent.com/rasmusjen/claude-code-w
       ├─ citation-checker.md  <span class="c">checks references (Sonnet)</span>
       └─ <span id="tree-spec">data-qc.md           </span><span class="c">specialist for your type (Sonnet)</span></pre>
   <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> type <code>/</code> in Claude Code. The list shows <code>/continue</code>, <code>/finish-phase</code>, <code>/review</code>, <code>/research</code>, <code>/check-sources</code> and <code>/write-docs</code>. Not there? Type <code>/exit</code>, then <code>claude</code> again.</span></div>
+  <p><b>Add your own material.</b> Copy data into <code>data/raw/</code> and papers into <code>literature/</code>. To open the project folder in File Explorer or Finder, ask Claude:</p>
+  <div class="cmd"><pre>Open this folder in my file manager.</pre><button class="copy" type="button">Copy</button></div>
 </section>
 
 <!-- STEP 3 -->
@@ -333,7 +336,10 @@ Phase 0: save the plan to docs/PLAN.md in the format described in CLAUDE.md, add
       <tr><td><code>OK</code></td><td>Claude adds a PROGRESS entry and ticks the phase. Not OK? Say what is wrong, and it fixes it.</td></tr>
     </tbody>
   </table></div>
-  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> after your first <code>/finish-phase</code>, P1 is ticked in <code>docs/PLAN.md</code>.</span></div>
+  <div class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="var(--ok)"/><path d="M5 9.5l2.5 2.5L13 6.5" stroke="var(--bg)" stroke-width="2" fill="none"/></svg><span><b>Checkpoint:</b> after your first <code>/finish-phase</code>, P1 is ticked in <code>docs/PLAN.md</code> and <code>docs/PROGRESS.md</code> has a new entry for P1.</span></div>
+  <p><b>Stopping in the middle of a phase?</b> Don't run <code>/finish-phase</code>. Send this, so the next session knows where to pick up:</p>
+  <div class="cmd wrap-text"><pre>We stop here for today. Add a short entry to docs/PROGRESS.md: what is done in this phase, what is left, and any open issues. Do not tick the phase.</pre><button class="copy" type="button">Copy</button></div>
+  <p class="muted">Next time: open a terminal, <code>cd</code> into the project folder, start <code>claude</code>, and type <code>/continue</code>.</p>
 </section>
 
 <!-- WORK FASTER -->
@@ -343,36 +349,26 @@ Phase 0: save the plan to docs/PLAN.md in the format described in CLAUDE.md, add
 
   <h3>Choose the model and effort</h3>
   <p>A <b>model</b> is the AI that does the work: bigger models think better, but are slower and use more of your limit. <b>Effort</b> sets how long Claude thinks before it answers.</p>
+  <p><b>Three rules are enough:</b></p>
+  <ol>
+    <li>Use <code>/model opusplan</code> once: Opus, the strongest model, in plan mode, and Sonnet, which is faster, while Claude builds. Set <code>/effort high</code> for planning and <code>/effort medium</code> for building.</li>
+    <li>Stuck on something hard, such as a tricky bug or a statistics choice? Write <code>ultrathink</code> in your message. Claude thinks much longer, for that message only.</li>
+    <li>Claude says you hit your Opus limit? Type <code>/model sonnet</code> and keep working.</li>
+  </ol>
+  <p class="muted">The helpers choose their own model: the reviewer uses Opus, the others use Sonnet.</p>
   <div class="tbl"><table>
-    <thead><tr><th>Task</th><th>Model</th><th>Effort</th></tr></thead>
+    <thead><tr><th>Type</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td>Plan and interview</td><td>Opus, through <code>opusplan</code></td><td><code>high</code></td></tr>
-      <tr><td>Build a phase</td><td>Sonnet, through <code>opusplan</code></td><td><code>medium</code></td></tr>
-      <tr><td>Hard bug, tricky statistics</td><td>Opus</td><td><code>ultrathink</code> in your message</td></tr>
-      <tr><td>Manuscript or methods text</td><td>Opus (<code>/model opus</code>)</td><td><code>medium</code></td></tr>
-      <tr><td>Review</td><td>Opus (the reviewer helper)</td><td><code>high</code></td></tr>
-      <tr><td>Literature lookup</td><td>Sonnet (the researcher helper)</td><td><code>medium</code></td></tr>
-      <tr><td>Rename, reformat, summarise</td><td>Haiku (<code>/model haiku</code>)</td><td><code>low</code></td></tr>
-    </tbody>
-  </table></div>
-  <p><b>Three rules are enough:</b> use <code>/model opusplan</code> once · stuck on something hard? write <code>ultrathink</code> in your message · hit the Opus limit? type <code>/model sonnet</code>.</p>
-
-  <h3>Switch model and effort</h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Type or press</th><th>What it does</th></tr></thead>
-    <tbody>
-      <tr><td><code>/model</code></td><td>Model list. Up/Down picks a model, Left/Right sets the effort, <kbd>Enter</kbd> keeps it as default, <kbd>s</kbd> this session only.</td></tr>
-      <tr><td><code>/model opusplan</code></td><td>Switch straight to a model. Also <code>opus</code>, <code>sonnet</code>, <code>haiku</code>.</td></tr>
-      <tr><td><kbd>Alt+P</kbd> · <kbd>Option+P</kbd></td><td>Model switcher shortcut (Windows/Linux · macOS, if your terminal treats Option as Meta).</td></tr>
-      <tr><td><code>/effort high</code></td><td>Set the effort: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>. <code>/effort</code> alone opens a slider.</td></tr>
+      <tr><td><code>/model</code></td><td>Opens the model list. Pick a model with the arrow keys and <kbd>Enter</kbd>.</td></tr>
+      <tr><td><code>/effort</code></td><td>Opens a slider for the effort level. <code>/effort high</code> or <code>/effort medium</code> sets it straight away.</td></tr>
       <tr><td><code>ultrathink</code></td><td>In a message: extra-deep thinking for that one message.</td></tr>
-      <tr><td><code>/status</code> · <code>/usage</code></td><td>Show the current model · show how much of your limit you have used.</td></tr>
+      <tr><td><code>/usage</code></td><td>Shows how much of your usage limit you have used.</td></tr>
     </tbody>
   </table></div>
   <p class="muted">Do not use <code>/fast</code> in the workshop. It costs extra usage credits.</p>
 
   <h3>Modes: Shift+Tab</h3>
-  <p><kbd>Shift+Tab</kbd> moves to the next mode: <b>auto → manual → accept edits → plan</b>. The status line shows the current one. On Windows, if Shift+Tab does nothing, press <kbd>Alt+M</kbd>.</p>
+  <p><kbd>Shift+Tab</kbd> moves to the next mode: <b>auto → manual → accept edits → plan</b>. The status line shows the current one.</p>
   <div class="tbl"><table>
     <thead><tr><th>Mode</th><th>What Claude may do</th><th>Use it for</th></tr></thead>
     <tbody>
@@ -409,6 +405,21 @@ Phase 0: save the plan to docs/PLAN.md in the format described in CLAUDE.md, add
   <p class="muted">The rules lower the risk of errors, but do not remove it. You are still responsible for every reference: open the DOI links yourself before you submit.</p>
 </section>
 
+<!-- STARTER TASKS -->
+<section class="step plan" aria-labelledby="st">
+  <h2 id="st">Starter tasks: no project of your own?</h2>
+  <p>None of these needs data of your own. In the coding and data tasks, the first phase makes a small synthetic (made-up) dataset; <code>_synthetic</code> in the file name shows it is not real data. Use the scaffold prompt in step 2. In step 3, use the first line below in place of the <code>I want to […]</code> line.</p>
+  <h3>Coding: clean and plot CO2 flux data</h3>
+  <div class="cmd wrap-text"><pre>Read WORKFLOW.md and scaffold this project. Type: coding. Project: clean and plot half-hourly CO2 flux data for a field report.</pre><button class="copy" type="button">Copy</button></div>
+  <div class="cmd wrap-text"><pre>I want to clean and plot half-hourly CO2 flux data for a field report. I have no data yet: the first phase makes a synthetic file, data/raw/flux_2024_synthetic.csv, for June-August 2024, with short gaps and a 6-day sensor outage.</pre><button class="copy" type="button">Copy</button></div>
+  <h3>Data: document and QC soil temperature loggers</h3>
+  <div class="cmd wrap-text"><pre>Read WORKFLOW.md and scaffold this project. Type: data. Project: document and QC my 2024 soil temperature logger files.</pre><button class="copy" type="button">Copy</button></div>
+  <div class="cmd wrap-text"><pre>I want to document and QC soil temperature logger files from 2024. I have no files yet: the first phase makes hourly synthetic files for three loggers, data/raw/logger1_synthetic.csv to logger3_synthetic.csv, one with a clock offset and one with a two-week gap.</pre><button class="copy" type="button">Copy</button></div>
+  <h3>Research: literature summary on Arctic shrub expansion</h3>
+  <div class="cmd wrap-text"><pre>Read WORKFLOW.md and scaffold this project. Type: research. Project: write a structured literature summary on Arctic shrub expansion.</pre><button class="copy" type="button">Copy</button></div>
+  <div class="cmd wrap-text"><pre>I want a structured literature summary on Arctic shrub expansion: 10-15 peer-reviewed papers, one row each with region, method and main finding, as a basis for a short introduction.</pre><button class="copy" type="button">Copy</button></div>
+</section>
+
 <!-- RESCUE -->
 <section class="step setup" aria-labelledby="sr" style="--c: var(--bad)">
   <h2 id="sr">If something goes wrong</h2>
@@ -416,7 +427,7 @@ Phase 0: save the plan to docs/PLAN.md in the format described in CLAUDE.md, add
     <thead><tr><th>Problem</th><th>Do this</th></tr></thead>
     <tbody>
       <tr><td>Claude does the wrong thing</td><td>Press <kbd>Esc</kbd>, then say what you want instead, short and specific.</td></tr>
-      <tr><td>Undo Claude's last edits</td><td>Press <kbd>Esc</kbd> twice, or type <code>/rewind</code>, and pick the point to go back to.</td></tr>
+      <tr><td>Undo Claude's last edits</td><td>Type <code>/rewind</code> (or press <kbd>Esc</kbd> twice when the input line is empty) and pick the point to go back to.</td></tr>
       <tr><td>Claude forgot the plan</td><td><code>/clear</code>, then <code>/continue</code>.</td></tr>
       <tr><td>Same mistake twice</td><td><code>Add a rule to CLAUDE.md so you don't do this again.</code></td></tr>
       <tr><td>The plan no longer fits</td><td>Plan mode (<kbd>Shift+Tab</kbd>), then the prompt below.</td></tr>
@@ -433,7 +444,7 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
   <div class="keys">
     <div class="key"><b>Shift+Tab</b><span class="muted">Switch mode: auto → manual → accept edits → plan</span></div>
     <div class="key"><b>Esc</b><span class="muted">Stop Claude now</span></div>
-    <div class="key"><b>Esc Esc · /rewind</b><span class="muted">Undo: go back to an earlier point</span></div>
+    <div class="key"><b>/rewind · Esc Esc</b><span class="muted">Undo: go back to an earlier point</span></div>
     <div class="key"><b>/clear</b><span class="muted">Fresh, empty conversation (files stay)</span></div>
     <div class="key"><b>/continue</b><span class="muted">Start the next phase</span></div>
     <div class="key"><b>/finish-phase</b><span class="muted">Check and close the current phase (with reviewer and specialist)</span></div>
@@ -441,7 +452,7 @@ Phase 0 of the change: update docs/PLAN.md, add a line to docs/PROGRESS.md, and 
     <div class="key"><b>/research &lt;question&gt;</b><span class="muted">Look something up; saved in docs/research/</span></div>
     <div class="key"><b>/check-sources [file]</b><span class="muted">Check that every reference is real and correctly cited</span></div>
     <div class="key"><b>/write-docs &lt;what&gt;</b><span class="muted">README, metadata or methods text</span></div>
-    <div class="key"><b>/model opusplan · Alt+P</b><span class="muted">Opus plans, Sonnet builds · switch model</span></div>
+    <div class="key"><b>/model opusplan</b><span class="muted">Opus plans, Sonnet builds</span></div>
     <div class="key"><b>/effort high · medium</b><span class="muted">Think longer (planning) · normal (building)</span></div>
     <div class="key"><b>ultrathink</b><span class="muted">In a message: extra-deep thinking</span></div>
     <div class="key"><b>/compact</b><span class="muted">Shrink a long conversation mid-phase</span></div>
