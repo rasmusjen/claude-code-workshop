@@ -11,7 +11,7 @@ All notable changes to the workshop material. Newest first. Each change is liste
 ### Changed
 
 - `README.md` and the outline link to the GitHub Pages version first, and keep the Claude artifact as a second link for organisation members. `CLAUDE.md` says how both are republished. (#10)
-- The Pages workflow uses the current releases of the GitHub actions (checkout v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5). They run on Node.js 24, so the run log no longer warns that Node.js 20 is deprecated.
+- The Pages workflow uses the current releases of the GitHub actions (checkout v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5). They run on Node.js 24, so the run log no longer warns that Node.js 20 is deprecated. (#11)
 
 ## 2026-12-04
 
