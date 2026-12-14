@@ -35,7 +35,7 @@ The scaffold template, `templates/WORKFLOW.md`, is teaching material: participan
 
 The same content appears in several places. When you change one, check the others:
 
-- `guides/01-short-workflow.md` and `site/short-workflow.html` (the web version). After changing the HTML, republish it to the existing artifact URL linked from `README.md` and `workshop-outline.md`.
+- `guides/01-short-workflow.md` and `site/short-workflow.html` (the web version). The HTML is a fragment without `<head>`: the artifact host and the Pages build (`.github/workflows/pages.yml`) both wrap it in the same shell. After changing the HTML, a push to `main` republishes it on GitHub Pages (https://rasmusjen.github.io/claude-code-workshop/, open to everyone). Also republish it to the existing artifact URL (org members only). Both links are in `README.md` and `workshop-outline.md`.
 - The commands, helpers and folder tree in `templates/WORKFLOW.md`, guide 01, the web version, the outline (blocks 3-4) and slides 8 and 11.
 - The planning prompt, which appears word for word in `templates/WORKFLOW.md`, guide 01 and the web version.
 - The schedule in `workshop-outline.md` and on slide 2.
