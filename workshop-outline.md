@@ -113,7 +113,7 @@ Material: [Part B of the install and terminal guide](guides/00-install-and-termi
 
 ## 3. The workflow in a nutshell (10 min)
 
-A very short tour of the presenter's own workflow. Not a deep dive: participants see the shape of it, then use it in blocks 4 and 5. Material: [guides/01-short-workflow.md](guides/01-short-workflow.md) and its [visual web version](https://claude.ai/artifact/JfwDG1FbJW5abwB4Gv79TY) (source: `site/short-workflow.html`).
+A very short tour of the presenter's own workflow. Not a deep dive: participants see the shape of it, then use it in blocks 4 and 5. Material: [guides/01-short-workflow.md](guides/01-short-workflow.md) and its [visual web version](https://rasmusjen.github.io/claude-code-workshop/) on GitHub Pages, open to everyone (also as a [Claude artifact](https://claude.ai/artifact/JfwDG1FbJW5abwB4Gv79TY) for members of the organisation; source: `site/short-workflow.html`).
 
 The four steps:
 
@@ -180,6 +180,6 @@ No project idea? Use one of the [starter tasks](guides/01-short-workflow.md#star
 |---|---|---|
 | Introduction slides (1-8) and toolbox slides (9-12) | Blocks 1 and 5 | `slides/01-introduction.pptx`, built by `slides/build_intro.py` |
 | Install and terminal guide | Before the workshop, block 2 | `guides/00-install-and-terminal.md` |
-| Short workflow guide, with starter tasks | Blocks 3-5 | `guides/01-short-workflow.md`, web version from `site/short-workflow.html` |
+| Short workflow guide, with starter tasks | Blocks 3-5 | `guides/01-short-workflow.md`, web version from `site/short-workflow.html`, published at https://rasmusjen.github.io/claude-code-workshop/ |
 | Scaffold template | Block 4 | `templates/WORKFLOW.md` |
 | Optional git supplement | After the workshop | `guides/02-git-supplement.md` |

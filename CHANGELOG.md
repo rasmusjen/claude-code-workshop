@@ -2,6 +2,16 @@
 
 All notable changes to the workshop material. Newest first. Each change is listed under the date it was made, grouped as Added, Changed, Fixed or Removed. Numbers like (#5) are pull requests.
 
+## 2026-12-14
+
+### Added
+
+- The web version of the short workflow is now on GitHub Pages at https://rasmusjen.github.io/claude-code-workshop/, open to everyone, also to attendees outside the Aarhus University Claude organisation. A workflow (`.github/workflows/pages.yml`) republishes it on every push to `main` that changes `site/`, and wraps the page in the same shell as the Claude artifact, so both look the same. (#10)
+
+### Changed
+
+- `README.md` and the outline link to the GitHub Pages version first, and keep the Claude artifact as a second link for organisation members. `CLAUDE.md` says how both are republished. (#10)
+
 ## 2026-12-04
 
 ### Added

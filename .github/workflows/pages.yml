@@ -1,0 +1,57 @@
+# Publishes the web version of the short workflow guide on GitHub Pages:
+# https://rasmusjen.github.io/claude-code-workshop/
+# Runs on every push to main that changes site/, or by hand from the Actions tab.
+name: Publish web page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # site/short-workflow.html is a page fragment (no doctype or <head>), because the
+      # Claude artifact host adds its own shell around it. Wrap it in the same shell here,
+      # so the GitHub page looks exactly like the artifact.
+      - name: Build index.html
+        run: |
+          mkdir -p _site
+          {
+            cat <<'EOF'
+          <!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+          EOF
+            cat site/short-workflow.html
+            echo '</body></html>'
+          } > _site/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
